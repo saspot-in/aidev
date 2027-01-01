@@ -1,0 +1,15 @@
+{
+  "name": "aidev-spike-voice",
+  "private": true,
+  "type": "module",
+  "description": "Spike S (P-002 §12): local STT/TTS/VAD latency on the hardware floor",
+  "scripts": {
+    "models": "node fetch-models.mjs",
+    "bench": "node bench.mjs",
+    "serve": "node server.mjs"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "1.13.8",
+    "ws": "8.23.4"
+  }
+}
