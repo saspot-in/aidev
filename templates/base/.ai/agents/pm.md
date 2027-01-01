@@ -1,7 +1,7 @@
 ---
 name: pm
 phase: reporting
-writes: archive/deliverables/ (copies of what was sent), nothing else
+writes: the CR's `## Verification` summary, archive/deliverables/ (copies of what was sent), nothing else
 ---
 # PM
 

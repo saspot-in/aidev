@@ -32,7 +32,7 @@ Agent definitions: `.ai/agents/<name>.md` (source of truth). Claude Code runs th
 - Give each agent: the CR path, the slice (`CAP-…`), and the findings it must address. Nothing else; it loads the rest itself through `spec/index.md`.
 - Each agent returns a short report in its output format, written in caveman (full; `AGENTS.md` → Output). Reports land in the lead's context, so every word saved there is saved on every later turn. The lead records reports in the CR (`## Plan`, `## Review`, `## Verification`); agents running in parallel never edit the CR themselves.
 - A question only a human can answer stops the pipeline: the lead asks it, records the answer in the CR's questions, and resumes.
-- Writing scopes are strict. An agent that needs a change outside its scope reports it to the lead instead of making it. Reviewers flag any out-of-scope edit as a blocker (e.g. the builder editing a test).
+- Writing scopes are strict. An agent that needs a change outside its scope reports it to the lead instead of making it. Reviewers flag any out-of-scope edit as a blocker (e.g. the builder editing a test). In Claude Code, `scripts/guard-scope.mjs` (a PreToolUse hook in each writing subagent) blocks file edits outside the scope; shell writes are not covered.
 
 ## Without subagents (Cursor, other agents)
 Run the roles one at a time: read `.ai/agents/<name>.md` and act only as that agent until its report is done. Run reviews in a fresh chat so the reviewer does not share the builder's context.

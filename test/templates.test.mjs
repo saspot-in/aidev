@@ -152,3 +152,73 @@ test("every agent reports in caveman: router rule, team guide, each subagent, co
   assert.match(cli, /CORE_SKILLS = \[[^\]]*"caveman"/, "caveman must be a core (always installed) skill");
   assert.ok(existsSync(join(BASE, "..", "..", "skills", "caveman", "SKILL.md")), "caveman skill missing from the catalog");
 });
+
+test("third-party notices name every bundled skill family and ship with the package", () => {
+  const root = join(BASE, "..", "..");
+  const notices = readFileSync(join(root, "THIRD_PARTY_NOTICES.md"), "utf8");
+  assert.doesNotMatch(notices, /TODO/, "notices still contain TODO");
+  for (const family of ["caveman", "gsap-", "shadcn", "threejs-", "ui-ux-pro-max"]) assert.match(notices, new RegExp("`" + family), `${family} missing`);
+  assert.match(notices, /Copyright \(c\) \d{4}/);
+  assert.ok(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).files.includes("THIRD_PARTY_NOTICES.md"));
+  assert.match(readFileSync(join(root, "src", "cli.mjs"), "utf8"), /THIRD_PARTY_NOTICES\.md/, "cli must copy the notices into projects");
+});
+
+function guard(agent, toolInput, root = BASE) {
+  const r = spawnSync(process.execPath, [join(BASE, "scripts", "guard-scope.mjs"), agent], {
+    input: JSON.stringify({ tool_name: "Edit", tool_input: toolInput }),
+    encoding: "utf8",
+    env: { ...process.env, CLAUDE_PROJECT_DIR: root },
+  });
+  return { code: r.status, err: r.stderr };
+}
+const at = (rel) => join(BASE, ...rel.split("/"));
+
+test("scope guard: test-engineer writes tests only", () => {
+  assert.equal(guard("test-engineer", { file_path: at("src/features/a/tests/x.test.ts") }).code, 0);
+  assert.equal(guard("test-engineer", { file_path: at("e2e/a11y.spec.ts") }).code, 0);
+  assert.equal(guard("test-engineer", { file_path: at("apps/api/tests/test_orders.py") }).code, 0);
+  const blocked = guard("test-engineer", { file_path: at("src/features/a/api/service.ts") });
+  assert.equal(blocked.code, 2);
+  assert.match(blocked.err, /test-engineer may not write src\/features\/a\/api\/service\.ts/);
+});
+
+test("scope guard: builder never edits tests or spec text, but may flip implemented flags", () => {
+  assert.equal(guard("builder", { file_path: at("src/features/a/api/service.ts") }).code, 0);
+  assert.equal(guard("builder", { file_path: at("src/features/a/tests/x.test.ts") }).code, 2);
+  assert.equal(guard("builder", { file_path: at("changes/CR-001-x.md") }).code, 2);
+  assert.equal(guard("builder", { file_path: at("AGENTS.md") }).code, 2);
+  const flag = { file_path: at("spec/capabilities/catalog.md"), old_string: "id: CAP-catalog\nimplemented: false", new_string: "id: CAP-catalog\nimplemented: true" };
+  assert.equal(guard("builder", flag).code, 0);
+  const text = { file_path: at("spec/capabilities/catalog.md"), old_string: "implemented: false\nGiven a", new_string: "implemented: true\nGiven no" };
+  assert.equal(guard("builder", text).code, 2);
+  assert.equal(guard("builder", { file_path: at("spec/capabilities/catalog.md"), content: "implemented: true" }).code, 2, "Write replaces the file");
+});
+
+test("scope guard: roles keep to their folders; scratch outside the project and unknown agents pass", () => {
+  assert.equal(guard("analyst", { file_path: at("spec/capabilities/x.md") }).code, 0);
+  assert.equal(guard("analyst", { file_path: at("src/app/page.tsx") }).code, 2);
+  assert.equal(guard("architect", { file_path: at("spec/modules/x.md") }).code, 0);
+  assert.equal(guard("devops", { file_path: at(".github/workflows/ci.yml") }).code, 0);
+  assert.equal(guard("devops", { file_path: at("src/lib/env.ts") }).code, 2);
+  assert.equal(guard("pm", { file_path: at("archive/deliverables/sow-v1.md") }).code, 0);
+  assert.equal(guard("pm", { file_path: at("spec/product.md") }).code, 2);
+  assert.equal(guard("builder", { file_path: join(tmpdir(), "scratch", "playwright.config.ts") }).code, 0);
+  assert.equal(guard("lead-or-unknown", { file_path: at("spec/product.md") }).code, 0);
+});
+
+test("every writing subagent runs the scope guard on Edit and Write", () => {
+  for (const name of agents.filter((a) => !READ_ONLY.includes(a))) {
+    const text = read(join(".claude", "agents", `${name}.md`));
+    assert.match(text, new RegExp(`command: "node scripts/guard-scope\\.mjs ${name}"`), `${name} lacks its guard hook`);
+    assert.match(text, /matcher: "Edit\|Write/);
+  }
+});
+
+test("python stack: contract:check works without git and setup:api upgrades pip first", () => {
+  const py = join(BASE, "..", "react-ts-python");
+  const scripts = JSON.parse(readFileSync(join(py, "package.json"), "utf8")).scripts;
+  assert.equal(scripts["contract:check"], "node scripts/contract-check.mjs");
+  assert.doesNotMatch(readFileSync(join(py, "scripts", "contract-check.mjs"), "utf8"), /git diff/);
+  const setup = readFileSync(join(py, "scripts", "setup-api.mjs"), "utf8");
+  assert.ok(setup.indexOf('"--upgrade", "pip"') !== -1 && setup.indexOf('"--upgrade", "pip"') < setup.indexOf("requirements-dev.txt"));
+});
