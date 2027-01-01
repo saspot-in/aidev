@@ -88,8 +88,8 @@ _(to fill after step 5)_
 
 ## Checklist
 
-- [x] 1 engine core + tests (17 node:test cases: valid fixture + one case per rule)
+- [x] 1 engine core + tests (19 node:test cases: valid fixture + one case per rule)
 - [x] 2 conformance + SOW view
-- [ ] 3 templates + CLI
-- [ ] 4 CI
+- [x] 3 templates + CLI (all four stacks scaffold, install and pass `npm run check`; TS/Python stacks also typecheck/lint/test/build/contract:check)
+- [x] 4 CI (`none` in the matrix; `npm run check` + `views:sow` in every scaffolded project)
 - [ ] 5 validation run recorded

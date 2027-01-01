@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        stack: [next-ts, react-ts-node, react-ts-python]
+        stack: [none, next-ts, react-ts-node, react-ts-python]
     defaults:
       run:
         shell: bash
@@ -79,17 +79,27 @@ jobs:
           git commit -qm baseline
 
       - name: Typecheck
+        if: matrix.stack != 'none'
         working-directory: ${{ runner.temp }}/demo
         run: npm run typecheck
       - name: Lint
+        if: matrix.stack != 'none'
         working-directory: ${{ runner.temp }}/demo
         run: npm run lint
       - name: Test
+        if: matrix.stack != 'none'
         working-directory: ${{ runner.temp }}/demo
         run: npm test
       - name: Build
+        if: matrix.stack != 'none'
         working-directory: ${{ runner.temp }}/demo
         run: npm run build
+      - name: Method check (spec, trace, conformance, doctor)
+        working-directory: ${{ runner.temp }}/demo
+        run: npm run check
+      - name: SOW view builds
+        working-directory: ${{ runner.temp }}/demo
+        run: npm run views:sow
       - name: Token budget
         working-directory: ${{ runner.temp }}/demo
         run: npm run check:budget

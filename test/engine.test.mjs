@@ -62,6 +62,7 @@ test("valid fixture passes every check", (t) => {
 });
 
 const cases = [
+  ["references inside HTML comments are ignored, real ones are not", { "spec/quality.md": "---\nkind: quality\nstatus: approved\n---\n# Q\n<!-- e.g. - **NFR-7** see CON-9\n     and ENT-Foo -->\n- **NFR-1** a <!-- NFR-8 --> see NFR-5\n" }, /NFR-5 is referenced but never defined/],
   ["duplicate ID", { "spec/quality.md": "---\nkind: quality\nstatus: approved\n---\n# Q\n- **NFR-1** a\n- **NFR-1** b\n" }, /NFR-1 is defined more than once/],
   ["undefined reference", { "spec/quality.md": "---\nkind: quality\nstatus: approved\n---\n# Q\n- **NFR-1** see NFR-9\n" }, /NFR-9 is referenced but never defined/],
   ["file missing from index", { "spec/data.md": "---\nkind: data\nstatus: draft\n---\n# Data\n" }, /not listed in spec\/index\.md/],
@@ -85,6 +86,13 @@ for (const [name, change, expected] of cases) {
   });
 }
 
+test("IDs inside HTML comments are neither definitions nor references", (t) => {
+  const root = project({ "spec/quality.md": "---\nkind: quality\nstatus: approved\n---\n# Q\n<!-- - **NFR-7** example\n  CON-9 -->\n- **NFR-1** a <!-- NFR-8 -->\n" });
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  assert.deepEqual(errors(root), []);
+  assert.ok(!readSpec(root).defs.has("NFR-7"));
+});
+
 test("capability not implemented yet is reported, not failed", (t) => {
   const root = project({
     "spec/capabilities/preorders.md": FIXTURE["spec/capabilities/preorders.md"].replace("implemented: true", "implemented: false"),
@@ -101,11 +109,13 @@ test("SOW view is built from the spec", (t) => {
   const doc = sow(root);
   assert.match(doc, /^# Statement of Work: Bakery preorders/);
   assert.match(doc, /Customers reserve bread for next-day pickup\./);
-  assert.match(doc, /### 3\.1 Preorders \(`CAP-preorders`\)/);
+  assert.match(doc, /### 2\.1 Preorders \(`CAP-preorders`\)/);
   assert.match(doc, /\*\*CAP-preorders\.AC2\*\*/);
   assert.match(doc, /Business rules: 2 decision-table row/);
   assert.match(doc, /\*\*NFR-1\*\*/);
   assert.match(doc, /\*\*CON-1\*\* Orders close at 18:00/);
-  assert.match(doc, /## 6\. Out of scope\n\n- Delivery\./);
+  assert.match(doc, /## 5\. Out of scope\n\n- Delivery\./);
+  const numbers = [...doc.matchAll(/^## (\d+)\./gm)].map((m) => Number(m[1]));
+  assert.deepEqual(numbers, numbers.map((_, i) => i + 1), "sections are numbered without gaps");
   assert.match(doc, /\| \*\*Total\*\* \| \*\*3\*\* \|/);
 });

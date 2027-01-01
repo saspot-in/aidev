@@ -5,6 +5,10 @@
 
 | Skill | Use when | File |
 |---|---|---|
+| adekit-deliverables | Produce client and stakeholder deliverables (SOW, scope summary, estimate, status report) as generated views of the spec, never hand-written documents. Use whe… | skills/adekit-deliverables/SKILL.md |
+| adekit-ingest | Turn raw customer input (briefs, emails, meeting notes, transcripts, RFPs) from inbox/ into facts, conflicts and questions, then into a CR and spec changes. Us… | skills/adekit-ingest/SKILL.md |
+| adekit-spec | Write and edit the adekit spec (spec/*.md) - present-tense current truth with item IDs, acceptance criteria, decision tables, constraints, Mermaid diagrams. Us… | skills/adekit-spec/SKILL.md |
+| adekit-test-tagging | Tag tests with the spec items they verify (@spec CAP-x.AC1) so adekit check trace can prove every acceptance criterion and decision-table row is tested. Use wh… | skills/adekit-test-tagging/SKILL.md |
 | caveman | Ultra-compressed communication mode. Cuts token usage ~75% by speaking like caveman while keeping full technical accuracy. Supports intensity levels: lite, ful… | skills/caveman/SKILL.md |
 | gsap-core | Official GSAP skill for the core API — gsap.to(), from(), fromTo(), easing, duration, stagger, defaults, gsap.matchMedia() (responsive, prefers-reduced-motion)… | skills/gsap-core/SKILL.md |
 | gsap-frameworks | Official GSAP skill for Vue, Svelte, and other non-React frameworks — lifecycle, scoping selectors, cleanup on unmount. Use when the user wants animation in Vu… | skills/gsap-frameworks/SKILL.md |

@@ -32,13 +32,12 @@ Names say what a thing is, not how it works. No abbreviations except universally
 ```
 src/
   app/ or routes glue      # framework routing only; imports from features, holds no business logic
-  features/<name>/         # vertical slice: one capability = one folder = one card
+  features/<name>/         # vertical slice = one module, specified in spec/modules/<name>.md
     index.ts               # PUBLIC SURFACE. the only file other modules may import
     api/                   # server side: handlers, actions, queries, services, data access
     ui/                    # components for this feature
     model/                 # types, schemas, pure logic, hooks, state
-    tests/                 # unit tests for this feature
-    _ai.md                 # module card
+    tests/                 # unit tests for this feature (tagged @spec <ID>)
   components/ui/           # shadcn/Radix primitives (generated; do not fork)
   lib/                     # generic helpers with zero domain knowledge (`cn`, formatters, env parsing)
 e2e/                       # cross-module specs only

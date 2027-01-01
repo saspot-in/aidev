@@ -76,8 +76,28 @@ export function readSpec(root) {
     if (f.fm?.id) addDef(f.fm.id, f.rel, 1);
     for (const dep of f.fm?.depends_on ?? []) refs.push({ id: dep, file: f.rel, line: 1 });
     let fence = null;
+    let inComment = false; // HTML comments hold guidance and examples, not spec items
     for (let i = f.bodyStart; i < f.lines.length; i++) {
-      const line = f.lines[i];
+      let line = f.lines[i];
+      if (!fence) {
+        let visible = "";
+        let rest = line;
+        while (rest.length) {
+          if (inComment) {
+            const end = rest.indexOf("-->");
+            if (end < 0) { rest = ""; break; }
+            rest = rest.slice(end + 3);
+            inComment = false;
+          } else {
+            const start = rest.indexOf("<!--");
+            if (start < 0) { visible += rest; break; }
+            visible += rest.slice(0, start);
+            rest = rest.slice(start + 4);
+            inComment = true;
+          }
+        }
+        line = visible;
+      }
       const fenceMatch = line.match(/^\s*(```|~~~)\s*([\w-]*)/);
       if (fenceMatch) {
         if (!fence) {
