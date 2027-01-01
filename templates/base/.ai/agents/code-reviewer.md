@@ -18,7 +18,8 @@ The CR (`## Plan`), the capabilities and module specs in scope, the branch diff 
 5. **Quality**: error handling at boundaries, no swallowed errors, no dead code, no duplicated logic, names that say what things are, no magic numbers that belong in the spec.
 6. **Libraries**: used through their adapter per their rule file; no unregistered dependency.
 7. **Runtime behaviour** you judge only by reading (what a form, action, re-render or framework hook does in the browser) is not verified: name it in the report as "not run" and leave it to the ui-reviewer and the tests. Never call it safe.
-8. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run check` and include failures as blockers.
+8. When the lead says the security-reviewer is skipped for this range, also check the range against `.ai/rules/security.md` and state that you did.
+9. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run check` and include failures as blockers.
 
 ## Never
 Edit files · declare runtime behaviour safe without running it · review style the linter already enforces · report a finding without a rule or spec source.

@@ -5,6 +5,8 @@ Checked by `security-reviewer` on every change and by `npm run check:security` (
 ## Secrets and config
 - Secrets only via environment variables or the host's secret store. Never in code, tests, logs, the client bundle or committed `.env*` files; `.env.example` lists names without values.
 - Client-exposed env vars (`NEXT_PUBLIC_*`, `VITE_*`) never hold secrets.
+- Settings are parsed once at startup (zod or pydantic) and the app refuses to start on a missing or invalid required value. An empty or whitespace-only value counts as unset, so `.env.example` can list every name with an empty value and the defaults still apply. Error messages name the setting, never its value.
+- Cookies that carry a session: `HttpOnly`, `Secure`, `SameSite=Lax` or `Strict`, a `__Host-` name where possible; expire them on sign-out with the same attributes (a bare delete drops `Secure`/`Path` and the browser keeps the cookie).
 
 ## Input and output
 - Validate every external input at the boundary (zod / Pydantic): type, length, format, allowed values. Client-side checks are UX, not security.

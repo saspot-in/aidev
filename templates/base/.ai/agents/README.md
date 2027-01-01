@@ -23,7 +23,7 @@ Agent definitions: `.ai/agents/<name>.md` (source of truth). Claude Code runs th
    1. `architect` writes or updates the slice plan and module specs (skip if the plan already covers the slice).
    2. `test-engineer` writes the failing tests for the slice. Lead commits them: `test(CR-###): <slice>`.
    3. `builder` makes them pass. Lead commits: `feat(CR-###): <slice>`.
-   4. `/review`: `code-reviewer`, `security-reviewer` and (when UI changed) `ui-reviewer` in parallel on the branch diff.
+   4. `/review`: `code-reviewer`, plus `security-reviewer` when the diff has attack surface and `ui-reviewer` when UI changed, in parallel on the branch diff (selection rules in `/review`).
    5. Blockers and majors go back to `builder` (or `test-engineer` when a test is wrong, `analyst` when the spec is wrong). Repeat 3–4 until every reviewer returns PASS. Max 3 rounds, then stop and ask the human.
 3. `/verify` runs the gates; `pm` writes the summary for the human; on OK the CR closes.
 4. `/release` → `devops`. Deploys and anything that leaves the machine need the human's on-screen or typed confirmation.
