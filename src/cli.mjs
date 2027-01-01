@@ -155,6 +155,9 @@ function installSkills(targetDir, names) {
     cpSync(src, dest, { recursive: true });
     rewriteSkillPaths(dest, name);
   }
+  // MIT requires the upstream copyright notices to travel with the copied skills.
+  const notices = join(CATALOG, "..", "THIRD_PARTY_NOTICES.md");
+  if (existsSync(notices)) cpSync(notices, join(targetDir, ".ai", "skills", "THIRD_PARTY_NOTICES.md"));
   spawnSync(process.execPath, [join("scripts", "build-skills-index.mjs"), "--quiet"], { cwd: targetDir, stdio: "inherit" });
 }
 

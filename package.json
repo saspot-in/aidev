@@ -5,7 +5,7 @@
   "description": "Project scaffolder with an agent-friendly context layer (.ai/ map, module cards, plans, skills index)",
   "type": "module",
   "bin": { "adekit": "src/cli.mjs" },
-  "files": ["src", "templates", "skills"],
+  "files": ["src", "templates", "skills", "THIRD_PARTY_NOTICES.md"],
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
