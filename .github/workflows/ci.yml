@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       - name: CLI parses
         run: node --check src/cli.mjs
+      - name: Engine tests
+        run: npm test
       - name: Base templates stay within the token budget
         run: npm run check:budget
       - name: Skills index is up to date

@@ -3,6 +3,9 @@
 //   adekit create [name] [--stack next-ts] [--skills a,b|all|none] [--yes] [--dir path] [--existing]
 //   adekit add-skill <name...>        (run inside a project)
 //   adekit skills                     (list catalog)
+//   adekit check [spec|trace|conformance|doctor|all]   (run inside a project; P-003 §3)
+//   adekit doctor
+//   adekit views sow
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -222,13 +225,28 @@ function listSkills() {
   for (const s of cat) console.log(`${s.name.padEnd(28)} ${s.description}`);
 }
 
+const USAGE = `usage:
+  adekit create [name] [--stack next-ts|react-ts-node|react-ts-python|none] [--skills a,b|all|none] [--yes]
+  adekit add-skill <name...>
+  adekit skills
+  adekit check [spec|trace|conformance|doctor|all]
+  adekit doctor
+  adekit views sow`;
+
 const [cmd, ...rest] = process.argv.slice(2);
 const args = parseArgs(rest);
 try {
   if (cmd === "create") await create(args);
   else if (cmd === "add-skill") addSkill(args);
   else if (cmd === "skills") listSkills();
-  else console.log("usage:\n  adekit create [name] [--stack next-ts] [--skills a,b|all|none] [--yes]\n  adekit add-skill <name...>\n  adekit skills");
+  else if (cmd === "check" || cmd === "doctor") {
+    const { runChecks } = await import("./engine/run.mjs");
+    const { errors } = await runChecks(process.cwd(), cmd === "doctor" ? "doctor" : args.pos[0] ?? "all");
+    process.exitCode = errors ? 1 : 0;
+  } else if (cmd === "views") {
+    const { buildView } = await import("./engine/views.mjs");
+    console.log(`wrote ${buildView(process.cwd(), args.pos[0] ?? "sow")}`);
+  } else console.log(USAGE);
 } catch (e) {
   console.error(`error: ${e.message}`);
   process.exit(1);
