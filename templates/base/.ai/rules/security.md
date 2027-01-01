@@ -28,4 +28,4 @@ Checked by `security-reviewer` on every change and by `npm run check:security` (
 - Money and stock changes are atomic (transaction or conditional update) to prevent races.
 
 ## Dependencies
-- Each new dependency follows `.ai/libs/README.md` and must be maintained and necessary. High or critical `npm audit` findings block `/verify`.
+- Each new dependency follows `.ai/libs/README.md` and must be maintained and necessary. High or critical `npm audit` findings and any `pip-audit` finding (Python API) block `/verify`; both run in `npm run check:security`.
