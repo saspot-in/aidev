@@ -68,16 +68,6 @@ jobs:
         working-directory: ${{ runner.temp }}/demo
         run: npm run setup:api
 
-      # contract:check diffs generated files against git, so the project needs a baseline commit.
-      - name: Baseline commit
-        working-directory: ${{ runner.temp }}/demo
-        run: |
-          git init -q
-          git config user.email "ci@example.invalid"
-          git config user.name "CI"
-          git add -A
-          git commit -qm baseline
-
       - name: Typecheck
         if: matrix.stack != 'none'
         working-directory: ${{ runner.temp }}/demo
@@ -97,7 +87,7 @@ jobs:
       - name: Method check (spec, trace, conformance, doctor)
         working-directory: ${{ runner.temp }}/demo
         run: npm run check
-      - name: Security gate (secret scan, npm audit)
+      - name: Security gate (secret scan, npm audit, pip-audit)
         working-directory: ${{ runner.temp }}/demo
         run: npm run check:security
       - name: SOW view builds

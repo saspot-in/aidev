@@ -16,5 +16,7 @@ if (!existsSync(venv)) {
   if (run(base, ["-m", "venv", ".venv"]).status !== 0) process.exit(1);
 }
 const python = join(venv, process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
+// Current pip first: pip-audit (npm run check:security) audits the venv, pip included.
+if (run(python, ["-m", "pip", "install", "--upgrade", "pip"]).status !== 0) process.exit(1);
 const res = run(python, ["-m", "pip", "install", "-r", "requirements-dev.txt"]);
 process.exit(res.status ?? 1);

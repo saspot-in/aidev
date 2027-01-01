@@ -25,5 +25,9 @@ Read with `conventions.md`, `frontend.md`, `stack.md`. Next.js APIs change betwe
 - Images through `next/image` with dimensions, links through `next/link`, fonts through `next/font`.
 - Environment: server vars read only in server modules through `src/lib/env.ts` (create it with the first env var; zod-parsed, typed). `NEXT_PUBLIC_` only for values safe to expose.
 
+## Cookies and local HTTPS
+- Set and expire cookies through `cookies()` in Server Actions or Route Handlers; expire with `set(name, "", { ...sameOptions, maxAge: 0 })`, not `delete(name)`, for `Secure`/`__Host-` cookies.
+- Safari refuses `Secure` cookies on `http://localhost` (Chromium and Firefox accept them). To test sign-in flows in Safari, run `next dev --experimental-https`.
+
 ## Loading and errors
 - Provide `loading.tsx` for slow segments and `error.tsx` for segments that can fail; use `notFound()` for missing resources.

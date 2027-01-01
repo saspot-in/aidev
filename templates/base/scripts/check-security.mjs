@@ -94,6 +94,30 @@ else {
   }
 }
 
+// Python API (react-ts-python): audit the packages installed in its virtualenv with pip-audit.
+const apiDir = join(root, "apps", "api");
+if (!noAudit && existsSync(join(apiDir, "requirements.txt"))) {
+  const py = join(apiDir, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
+  if (!existsSync(py)) {
+    auditFailed = true;
+    console.log("  ✗ pip-audit: apps/api/.venv not found. Run: npm run setup:api");
+  } else {
+    const r = spawnSync(py, ["-m", "pip_audit", "--format", "json", "--progress-spinner", "off"], { cwd: apiDir, encoding: "utf8" });
+    try {
+      const report = JSON.parse(r.stdout);
+      const vulnerable = (report.dependencies ?? []).filter((d) => (d.vulns ?? []).length);
+      console.log(`pip-audit: ${vulnerable.length} vulnerable package(s)`);
+      const uniq = (xs) => [...new Set(xs)].join(", ");
+      for (const d of vulnerable) console.log(`  ✗ ${d.name} ${d.version}: ${uniq(d.vulns.map((v) => v.id))} (fix: ${uniq(d.vulns.flatMap((v) => v.fix_versions ?? [])) || "none yet"})`);
+      if (vulnerable.some((d) => d.name === "pip")) console.log("  pip itself: npm run setup:api upgrades it.");
+      if (vulnerable.length) auditFailed = true;
+    } catch {
+      auditFailed = true;
+      console.log(`  ✗ pip-audit could not run (${(r.stderr || "no output").trim().split("\n").pop()}). It needs PyPI; rerun online, or pass --no-audit and say so in the review.`);
+    }
+  }
+}
+
 if (errors.length || auditFailed) {
   console.log("FAIL");
   process.exit(1);

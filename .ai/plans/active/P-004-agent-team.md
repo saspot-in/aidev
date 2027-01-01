@@ -44,12 +44,17 @@ Same setup, after the run-1 template fixes. 15 commits on branch `cr/CR-001-onli
 - **Spec growth**: Q32–Q54, CAP-catalog AC4–AC21 and R1–R15, CAP-preorders.AC10, CON-10, CON-11, NFR-3, MOD-staff-access.
 - **Template fixes from this run** (branch `live-run-2-fixes`): security scan does not warn on fake credentials in test files (token formats still fail); next-ts Playwright `E2E_PORT`; next-ts testing rule on the route announcer and one worker for data-writing e2e; code-reviewer "not run" rule; `/build` flags and scoped later rounds; `components/` in the conventions layout.
 
+## 2c. Maintenance (branch `maintenance-1`), 2027-01-02
+Follow-ups from the runs, verified on fresh next-ts, react-ts-node and react-ts-python scaffolds.
+- **Review tiers**: `/review` always runs the code-reviewer; the security-reviewer only when the range touches a risk area (server actions, route handlers, API, auth or sessions, input parsing, settings or env, storage, external calls, dependency manifests, CI or deploy), otherwise the code-reviewer checks `security.md` and says so; the ui-reviewer only when UI changes. Later rounds rerun only reviewers with blockers or majors, plus any whose area the fix touched.
+- **Rules**: settings parsed at startup, empty values count as unset; session cookie attributes and expiry; next-ts cookie expiry with `maxAge: 0` and `next dev --experimental-https` for Safari; focus after submit, page swap and in-place save; `aria-disabled` pending buttons; invalid fields keep a 3:1 ring; repeated controls grouped and named.
+- **shadcn `cn`**: cause found. shadcn 4.24 imports `cn` from the `cn` package (shadcn's drop-in for clsx + tailwind-merge) in every component it adds. The stacks now depend on `cn` and `@/lib/utils` re-exports it; clsx and tailwind-merge are dropped. The `radix-ui` umbrella is kept (shadcn's default, tree-shaken at build; the install count does not reach the bundle); preset in `.ai/libs/presets/radix-ui.md`.
+- **Third-party notices**: filled for every bundled skill family and copied to `.ai/skills/THIRD_PARTY_NOTICES.md` in each project.
+- **Gates**: `check:security` runs `pip-audit` in the API venv for the python stack (any finding fails); `e2e/a11y.spec.ts` runs axe (WCAG 2.2 A/AA, serious and critical fail) and the ui-reviewer runs it first.
+- **Write scopes enforced by tools**: `scripts/guard-scope.mjs` is a PreToolUse hook in the frontmatter of the 7 writing subagents; it blocks Edit/Write outside the agent's scope (the builder may touch spec files only on `implemented:` lines). Bash writes are not covered; reviewers still flag out-of-scope edits.
+
 ## 3. Open
-- **Next live run**: `/ingest` a customer change mid-slice (a CR that changes a verified capability), and `/release` with devops.
-- Local dev: Safari refuses the `Secure` staff cookie on http://localhost (Chrome and Edge accept it); a dev-only note or an HTTPS dev server option.
+- **Next live run**: `/ingest` a customer change mid-slice (a CR that changes a verified capability), and `/release` with devops. Check in it that the guard hook fires in a real Claude Code session (unit-tested only) and that the axe test passes on the bakery pages.
 - Shared UI helpers (`ignoreWhilePending`, field wrappers) are copied per feature; the next slice should promote them to `components/`.
-- Template follow-ups from the run: the shadcn CLI (4.24) added an npm `cn` package to a project that already has `@/lib/utils` (builder removed it; find the cause); the `radix-ui` umbrella pulls 57 packages (prefer per-primitive packages); ring strength per use instead of at token level; a `.env` empty-value rule for settings parsing in `security.md` or `stack.md`.
-- Cost control: scoped later rounds worked in run 2 (all three PASS, no missed regressions found). Round 1 still costs three full reviews; a cheaper first pass for small slices is open.
-- Write scopes (e.g. test-engineer writes tests only) are enforced by instruction and by reviewers, not by tools. The studio (M3) enforces them with Agent SDK hooks; a Claude Code PreToolUse hook could do it earlier if the hook input identifies the subagent.
-- Cursor runs the roles in one context (no subagents assumed); reviews should use a fresh chat.
-- Not yet covered by a gate: accessibility (axe) and Python dependency audit (pip-audit). Candidates for the ui-reviewer and devops setups.
+- Cost control: round 1 on small slices now skips unneeded reviewers; measure the saving in the next run.
+- Cursor runs the roles in one context (no subagents assumed); reviews should use a fresh chat. The guard hook is Claude Code only.
