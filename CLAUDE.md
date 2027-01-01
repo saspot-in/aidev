@@ -1,4 +1,4 @@
-# aidev — repo guide (this repo builds the scaffolder)
+# adekit — repo guide (this repo builds the scaffolder)
 
 Terse mode: no filler. Code/commits: write normal.
 

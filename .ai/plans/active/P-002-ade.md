@@ -1,4 +1,4 @@
-# P-002 — aidev as an ADE initializer
+# P-002 — adekit: an ADE initializer
 
 > Supersedes P-001 as the design of record. P-001 stays in `.ai/plans/done/` as history; where they conflict, this file wins. Output of the 2027-01-01 design discussion with the new owner. Do not relitigate §2 or §3 without the owner.
 
@@ -10,9 +10,9 @@
 
 ## 1. What we are building and why
 
-`aidev` is an **initializer for an AI Development Environment (ADE)**. One command sets up, on the user's machine and in a new or existing project, everything a team of 1–4 people needs to run the whole software lifecycle (requirements, architecture, design, build, test, deploy, maintain) through an AI agent, without reading code.
+**adekit** (formerly aidev; renamed 2027-01-01) is an **initializer for an AI Development Environment (ADE)**. One command sets up, on the user's machine and in a new or existing project, everything a team of 1–4 people needs to run the whole software lifecycle (requirements, architecture, design, build, test, deploy, maintain) through an AI agent, without reading code.
 
-Analogy: Vite initializes a project so a developer can code in an IDE. aidev initializes a project so a small team can build through an agent in an ADE.
+Analogy: Vite initializes a project so a developer can code in an IDE. adekit initializes a project so a small team can build through an agent in an ADE.
 
 **Premise.** When AI writes the code, people stop knowing the code. What they need instead:
 - one **current-state spec** that describes what the system is now (not how it got there),
@@ -53,14 +53,15 @@ Analogy: Vite initializes a project so a developer can code in an IDE. aidev ini
 | D13 | **Consequential actions need on-screen confirmation**, never voice alone: push, deploy, delete data, send anything outside the team | A misheard "don't deploy" must never deploy |
 | D14 | **Role lenses, not role silos**: one agent, one spec; a member's profile (business, PM, architect, developer, tester, ops) sets vocabulary and default views. Permissions come from `policy.yml` area ownership, not from role | Small teams wear several hats |
 | D15 | **Agent harness: Claude Agent SDK (TypeScript)** behind a thin adapter, running locally against the repo | Built-in file/bash tools, sub-agents, hooks, permissions. Local repo and local UI rule out hosted agents. The adapter keeps a later provider switch possible |
-| D16 | **Studio is dev-only**: separate package, pinned as a devDependency of the generated project, launched with `npm run studio`; speech models cached in `~/.aidev/models`, never in the repo or the build | The same version for the whole team, nothing reaches production |
+| D16 | **Studio is dev-only**: separate package, pinned as a devDependency of the generated project, launched with `npm run studio`; speech models cached in `~/.adekit/models`, never in the repo or the build | The same version for the whole team, nothing reaches production |
 | D17 | **Method is stack-agnostic; code stacks are curated.** `--stack none` is first-class: the architecture phase picks the stack and the agent scaffolds it. The three TS stacks stay as fast starts | "Any software solution" without maintaining N templates |
 | D18 | **Markdown + YAML frontmatter + Mermaid** for the entire spec. No custom DSL | Git-diffable, renders on GitHub, agents write it fluently |
 | D19 | **Voice decisions get recorded.** The scribe sub-agent writes decisions made in conversation into the open CR; a person confirms on screen | Otherwise spoken decisions evaporate |
-| D20 | **Engine is deterministic and CI-usable.** `aidev check` (spec lint, trace, conformance, drift, doctor) runs the same locally, in the studio and in CI | Gates must not depend on an LLM |
-| D21 | **Each member picks their voice**: any installed Piper voice (downloaded on demand) or any of the OS's *local* voices, which the browser speaks itself via `speechSynthesis`. Voices with `localService: false` (Chrome "Google …", Edge "… Online (Natural)") are hidden because they send text off the machine. Voice and speed are a personal setting (`~/.aidev/profile.json`), not a project setting | Owner request 2027-01-01. OS voices cost no download and add regional accents (e.g. Windows ships en-IN Heera and Ravi) |
-| D22 | **aidev is MIT-licensed.** Bundled skills are MIT (owner, 2027-01-01); `THIRD_PARTY_NOTICES.md` keeps each upstream source and copyright line | Same as Vite and most JS tooling; easiest adoption |
-| D23 | **Skills follow the architecture.** Core method skills are always installed. Catalog skills (shadcn, ui-ux-pro-max, threejs-*, gsap-*, …) are installed by the agent once the architecture phase has fixed the stack and UI needs, not picked blindly at `create` time. aidev also ships its own skills for AI-driven development (§9) | A skill is only useful when it matches the chosen stack; unused skills are noise |
+| D20 | **Engine is deterministic and CI-usable.** `adekit check` (spec lint, trace, conformance, drift, doctor) runs the same locally, in the studio and in CI | Gates must not depend on an LLM |
+| D21 | **Each member picks their voice**: any installed Piper voice (downloaded on demand) or any of the OS's *local* voices, which the browser speaks itself via `speechSynthesis`. Voices with `localService: false` (Chrome "Google …", Edge "… Online (Natural)") are hidden because they send text off the machine. Voice and speed are a personal setting (`~/.adekit/profile.json`), not a project setting | Owner request 2027-01-01. OS voices cost no download and add regional accents (e.g. Windows ships en-IN Heera and Ravi) |
+| D22 | **adekit is MIT-licensed.** Bundled skills are MIT (owner, 2027-01-01); `THIRD_PARTY_NOTICES.md` keeps each upstream source and copyright line | Same as Vite and most JS tooling; easiest adoption |
+| D23 | **Skills follow the architecture.** Core method skills are always installed. Catalog skills (shadcn, ui-ux-pro-max, threejs-*, gsap-*, …) are installed by the agent once the architecture phase has fixed the stack and UI needs, not picked blindly at `create` time. adekit also ships its own skills for AI-driven development (§9) | A skill is only useful when it matches the chosen stack; unused skills are noise |
+| D24 | **Name: adekit. Publish to npm only after internal testing** (M1–M3 built and used on real work by the owner's team). Until then install from the git checkout; generated projects reference the local engine with a `file:` dependency | Owner decision 2027-01-01 |
 
 ---
 
@@ -90,7 +91,7 @@ Analogy: Vite initializes a project so a developer can code in an IDE. aidev ini
 1  STACKS   starter code (next-ts, react-ts-node, react-ts-python, none)
 ```
 
-aidev **ships** layers 2–5 and the stacks, and **initializes** them into a project.
+adekit **ships** layers 2–5 and the stacks, and **initializes** them into a project.
 
 ---
 
@@ -137,15 +138,15 @@ CR = branch = PR. Reviewers read the spec diff, the conformance report and the p
 
 ---
 
-## 6. Engine (`aidev` CLI, deterministic)
+## 6. Engine (`adekit` CLI, deterministic)
 
 | Command | Does |
 |---|---|
-| `aidev check spec` | frontmatter schema, ID uniqueness, broken references, Mermaid syntax, size budgets |
-| `aidev check trace` | spec item ↔ test ↔ module graph; fails on untested items and untraced code |
-| `aidev check conformance` | as-built views vs spec: dependency graph vs `architecture.md`, ERD from schema vs `data.md`, API surface vs contracts |
-| `aidev doctor` | duplicates, orphans, oversize files, non-empty inbox, stale CRs |
-| `aidev views` | builds the portal data (dashboard, lenses) and exports deliverables (Word/PDF via pandoc) |
+| `adekit check spec` | frontmatter schema, ID uniqueness, broken references, Mermaid syntax, size budgets |
+| `adekit check trace` | spec item ↔ test ↔ module graph; fails on untested items and untraced code |
+| `adekit check conformance` | as-built views vs spec: dependency graph vs `architecture.md`, ERD from schema vs `data.md`, API surface vs contracts |
+| `adekit doctor` | duplicates, orphans, oversize files, non-empty inbox, stale CRs |
+| `adekit views` | builds the portal data (dashboard, lenses) and exports deliverables (Word/PDF via pandoc) |
 
 Deterministic as-built views: dependency graph, ERD, API surface, routes, test↔spec map. AI-drawn logic flowcharts are labelled "best effort" and backed by the decision-table tests.
 
@@ -205,26 +206,26 @@ Each member runs the studio locally against the same git repo; spec and CRs sync
 
 ---
 
-## 9. What `aidev create` initializes
+## 9. What `adekit create` initializes
 
 ```
 my-app/
   AGENTS.md, CLAUDE.md        thin router → spec/index.md, commands, rules
-  aidev.config.json           profile, stack, voice settings
+  adekit.config.json           profile, stack, voice settings
   inbox/                      drop customer documents here
   spec/                       skeleton per profile (§5.1)
   archive/                    sources/ crs/ deliverables/ sessions/
-  .aidev/                     policy.yml, team.yml
+  .adekit/                     policy.yml, team.yml
   .ai/                        commands/, rules/, skills/, libs/  (agent machinery, carried over)
   <stack code>                or nothing for --stack none
-  package.json                devDependencies: @aidev/studio, @aidev/engine; scripts: studio, check
+  package.json                devDependencies: @adekit/studio, @adekit/engine; scripts: studio, check
 ```
 
-Then: `npm install` → `npm run studio` (first run downloads speech models to `~/.aidev/models`, after a size prompt).
+Then: `npm install` → `npm run studio` (first run downloads speech models to `~/.adekit/models`, after a size prompt).
 
 **Skills (D23).** Two kinds:
-- **Core method skills, written by aidev, always installed:** ingest (extract facts and conflicts from customer documents), spec writing (present tense, one fact one place, IDs), decision tables, acceptance criteria (Given/When/Then), Mermaid and C4 diagrams, test tagging (`@spec` IDs), CR workflow, deliverable views (SOW, BRD, estimate), explain-by-showing (`say/show` answers per role lens).
-- **Catalog skills, installed when the architecture fixes the stack:** shadcn and ui-ux-pro-max for UI work, gsap-* for animation, threejs-* for 3D, plus future catalog entries per stack (backend, database, auth, deployment). The agent proposes the set during the architecture CR; the human approves it with that CR. `aidev add-skill` still works manually.
+- **Core method skills, written by adekit, always installed:** ingest (extract facts and conflicts from customer documents), spec writing (present tense, one fact one place, IDs), decision tables, acceptance criteria (Given/When/Then), Mermaid and C4 diagrams, test tagging (`@spec` IDs), CR workflow, deliverable views (SOW, BRD, estimate), explain-by-showing (`say/show` answers per role lens).
+- **Catalog skills, installed when the architecture fixes the stack:** shadcn and ui-ux-pro-max for UI work, gsap-* for animation, threejs-* for 3D, plus future catalog entries per stack (backend, database, auth, deployment). The agent proposes the set during the architecture CR; the human approves it with that CR. `adekit add-skill` still works manually.
 
 ---
 
@@ -250,7 +251,7 @@ Each milestone is independently useful. Stop and evaluate after S and after M2.
 | # | Milestone | Done when |
 |---|---|---|
 | **S** | **Voice spike** (`spikes/voice/`) | §12 measured on the floor hardware and recorded in this plan |
-| M0 | OSS hygiene (in parallel) | MIT LICENSE ✓; `THIRD_PARTY_NOTICES.md` completed with each skill's upstream source and copyright; `__pycache__` untracked ✓; CI matrix (stack × Win/Mac/Linux) ✓ written (`.github/workflows/ci.yml`); published under the name chosen in §14 |
+| M0 | OSS hygiene (in parallel) | MIT LICENSE ✓; `THIRD_PARTY_NOTICES.md` completed with each skill's upstream source and copyright; `__pycache__` untracked ✓; CI matrix (stack × Win/Mac/Linux) ✓ written (`.github/workflows/ci.yml`); published as `create-adekit` + `@adekit/*` after internal testing (D24) |
 | M1 | Method + engine, text-only, on a sample project | fake customer brief → ingest → spec → SOW view → build → conformance report, end to end through Claude Code |
 | M2 | Studio, text-first | typed "show me how X works" opens the right spec section and diagram with highlights |
 | M3 | Voice | push-to-talk, barge-in, glossary-biased STT; §1 latency target met |
@@ -330,11 +331,11 @@ Replaced: `map.md` → `spec/index.md`; module cards `_ai.md` → `spec/modules/
 
 ## 14. Open questions
 
-- [ ] Product name and npm scope. Checked 2027-01-01: `aidev` and `create-aidev` look free but npm rejects names equal to an existing one without punctuation, and `ai-dev` and `create-ai-dev` exist, so both are likely blocked. The `@aidev` and `@aidevkit` scopes are already registered. Free: `@saspot` (owner's name: `@saspot/create-aidev` → `npm create @saspot/aidev`), `@adekit` + `create-adekit` (→ `npm create @adekit` / `npm create adekit`), `create-aidevkit`. Registering needs the owner's npm account.
+- [x] Product name: **adekit** (owner, 2027-01-01). npm: `create-adekit` (→ `npm create adekit`) and the `@adekit` scope (`@adekit/studio`, `@adekit/engine`), both free when checked. `aidev`/`create-aidev` were likely blocked by npm's similar-name rule (`ai-dev` exists) and `@aidev` was taken. **Nothing is published until M1–M3 are built and tested internally** (D24). Reserving the `@adekit` org early (free, no publish) is recommended to avoid squatting.
 - [ ] STT model choice per language; non-English teams (Whisper is multilingual; Kokoro voices are limited per language).
 - [ ] Conversation-layer model for latency (same model as the builder, or a faster one): owner decides after spike S numbers.
 - [ ] Studio distribution for `--stack none` projects that may not use npm at all.
-- [ ] Default voice licence: `hfc_male-medium` is CC BY-NC-SA 4.0. Kept as default by owner decision (2027-01-01); revisit before promoting aidev for commercial/agency use. Commercial-safe alternatives: `libritts_r-medium` (CC BY 4.0, multi-speaker), `northern_english_male-medium` (CC BY-SA 4.0), `alba-medium` (CC BY 4.0).
+- [ ] Default voice licence: `hfc_male-medium` is CC BY-NC-SA 4.0. Kept as default by owner decision (2027-01-01); revisit before promoting adekit for commercial/agency use. Commercial-safe alternatives: `libritts_r-medium` (CC BY 4.0, multi-speaker), `northern_english_male-medium` (CC BY-SA 4.0), `alba-medium` (CC BY 4.0).
 - [ ] License check: sherpa-onnx 1.x bundles espeak-ng (GPL-3.0); confirm what that means for a published MIT/Apache package depending on it, before M3.
 - [ ] `sherpa-onnx-node` 2.x: stay on 1.13.x, or adopt a lexicon/external phonemizer (e.g. piper_phonemize) before 1.x stops receiving fixes.
 

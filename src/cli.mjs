@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// aidev — scaffold a project with the agent context layer.
-//   aidev create [name] [--stack next-ts] [--skills a,b|all|none] [--yes] [--dir path] [--existing]
-//   aidev add-skill <name...>        (run inside a project)
-//   aidev skills                     (list catalog)
+// adekit — scaffold a project with the agent context layer.
+//   adekit create [name] [--stack next-ts] [--skills a,b|all|none] [--yes] [--dir path] [--existing]
+//   adekit add-skill <name...>        (run inside a project)
+//   adekit skills                     (list catalog)
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -129,7 +129,7 @@ function installSkills(targetDir, names) {
 
 async function create({ flags, pos }) {
   const interactive = !flags.yes && process.stdin.isTTY;
-  if (interactive) p.intro("aidev create");
+  if (interactive) p.intro("adekit create");
 
   let name = pos[0];
   if (!name) {
@@ -176,7 +176,7 @@ async function create({ flags, pos }) {
   }
 
   // Build in a staging dir, then merge into the target. Files already in the target are never overwritten.
-  const staging = mkdtempSync(join(tmpdir(), "aidev-"));
+  const staging = mkdtempSync(join(tmpdir(), "adekit-"));
   const skipped = [];
   try {
     cpSync(join(TEMPLATES, "base"), staging, { recursive: true });
@@ -210,7 +210,7 @@ async function create({ flags, pos }) {
 }
 
 function addSkill({ pos }) {
-  if (!pos.length) throw new Error("usage: aidev add-skill <name...>");
+  if (!pos.length) throw new Error("usage: adekit add-skill <name...>");
   if (!existsSync(join(process.cwd(), "AGENTS.md"))) throw new Error("run inside a project root (AGENTS.md not found)");
   installSkills(process.cwd(), pos);
   console.log(`installed: ${pos.join(", ")}; skills index updated`);
@@ -228,7 +228,7 @@ try {
   if (cmd === "create") await create(args);
   else if (cmd === "add-skill") addSkill(args);
   else if (cmd === "skills") listSkills();
-  else console.log("usage:\n  aidev create [name] [--stack next-ts] [--skills a,b|all|none] [--yes]\n  aidev add-skill <name...>\n  aidev skills");
+  else console.log("usage:\n  adekit create [name] [--stack next-ts] [--skills a,b|all|none] [--yes]\n  adekit add-skill <name...>\n  adekit skills");
 } catch (e) {
   console.error(`error: ${e.message}`);
   process.exit(1);

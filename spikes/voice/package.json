@@ -1,5 +1,5 @@
 {
-  "name": "aidev-spike-voice",
+  "name": "adekit-spike-voice",
   "private": true,
   "type": "module",
   "description": "Spike S (P-002 §12): local STT/TTS/VAD latency on the hardware floor",

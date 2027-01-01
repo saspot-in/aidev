@@ -6,7 +6,7 @@ numbers are the local speech budget only. Results are recorded in `.ai/plans/act
 
 ```bash
 npm install
-npm run models            # default set: VAD, Moonshine base, Piper hfc male (~500 MB into ~/.aidev/models)
+npm run models            # default set: VAD, Moonshine base, Piper hfc male (~500 MB into ~/.adekit/models)
 node fetch-models.mjs bench   # plus the models bench.mjs compares (~1.5 GB total)
 npm run serve             # open http://localhost:4317, hold Space, speak, release
 ```
