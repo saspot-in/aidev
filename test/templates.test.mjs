@@ -141,3 +141,14 @@ test("secret scan does not warn on fake credentials in tests but still fails on 
   const token = scan({ "src/auth/tests/fixtures.ts": `const key = "${fakeAws}";\n` });
   assert.equal(token.code, 1, token.out);
 });
+
+test("every agent reports in caveman: router rule, team guide, each subagent, core skill installed", () => {
+  const router = read("AGENTS.md");
+  assert.match(router, /## Output[\s\S]*caveman[\s\S]*\.ai\/skills\/caveman\/SKILL\.md/);
+  assert.match(router, /normal prose/, "AGENTS.md must say which files stay normal prose");
+  assert.match(read(".ai/agents/README.md"), /report[^\n]*caveman/);
+  for (const name of agents) assert.match(read(join(".claude", "agents", `${name}.md`)), /caveman/, `${name} subagent lacks the caveman rule`);
+  const cli = readFileSync(join(BASE, "..", "..", "src", "cli.mjs"), "utf8");
+  assert.match(cli, /CORE_SKILLS = \[[^\]]*"caveman"/, "caveman must be a core (always installed) skill");
+  assert.ok(existsSync(join(BASE, "..", "..", "skills", "caveman", "SKILL.md")), "caveman skill missing from the catalog");
+});
