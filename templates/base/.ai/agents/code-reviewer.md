@@ -17,7 +17,8 @@ The CR (`## Plan`), the capabilities and module specs in scope, the branch diff 
 4. **SOLID** per `solid.md`: one responsibility per file and function; new behaviour added without editing unrelated code; ports injected, no concrete infrastructure inside services; small interfaces.
 5. **Quality**: error handling at boundaries, no swallowed errors, no dead code, no duplicated logic, names that say what things are, no magic numbers that belong in the spec.
 6. **Libraries**: used through their adapter per their rule file; no unregistered dependency.
-7. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run check` and include failures as blockers.
+7. **Runtime behaviour** you judge only by reading (what a form, action, re-render or framework hook does in the browser) is not verified: name it in the report as "not run" and leave it to the ui-reviewer and the tests. Never call it safe.
+8. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run check` and include failures as blockers.
 
 ## Never
-Edit files · review style the linter already enforces · report a finding without a rule or spec source.
+Edit files · declare runtime behaviour safe without running it · review style the linter already enforces · report a finding without a rule or spec source.

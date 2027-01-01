@@ -1,6 +1,6 @@
 # P-004: SDLC agent team (P-002 D25)
 
-**Status:** built; first live run done (one slice, 3 review rounds, PASS)
+**Status:** built; two live runs done (a fix round on an existing slice: 3 review rounds; a new capability from zero: 2 review rounds)
 **Created:** 2027-01-01
 **Why:** until now one agent wrote the spec, the code and the tests and judged its own work. The owner asked for an agent for each part of the lifecycle.
 
@@ -33,10 +33,23 @@ Real Claude Code subagents, each told to load its `.claude/agents/` and `.ai/age
 - **Template defects found and fixed here**: theme `--input`/`--ring` below 3:1 and `outline-ring/50`; Next 16 rewriting AGENTS.md on `dev`/`build` (`agentRules: false`, `experimental.agentUpgrade: false`); missing Playwright browser (ui-reviewer step 1); next-ts Vitest without `@` and `server-only` aliases (`server-only` now a dependency); ESLint linting `views/` reviewer scratch; reviewer rounds reusing one data copy.
 - **Process issues**: the test-engineer once wrote a reference implementation outside the repo (deleted; `test-engineer.md` forbids it); a reviewer could not delete its previous round's data (safety check) → per-round files.
 
+## 2b. Live run 2 (bakery, CR-001 CAP-catalog from zero), 2027-01-02
+Same setup, after the run-1 template fixes. 15 commits on branch `cr/CR-001-online-preorders` (7c43e56..0b20ca6). The slice adds the app's first authentication (shared staff password, in-memory sessions), a staff products page and shown prices on the order form.
+- **Loop**: analyst questions first (Q32–Q49, then Q50–Q54 from the architect and the security review) → spec → architect plan → test-engineer (its 4 design questions went back to the architect before the test commit) → builder → review. Round 1: code **PASS** (3 minors), security 1 major, UI 1 blocker and 1 major. Round 2, scoped to the fix diff and the round-1 findings: all three **PASS**. Converged in 2 rounds (run 1: 3).
+- **Cost**: 9 spawned agents and about 17 continuations; contexts of 90–330k tokens. The 5-hour usage limit stopped all three reviewers mid-round; `SendMessage` resumed them where they stopped. The interrupted ui-reviewer left a dev server running; the lead found it by process list and handed it back.
+- **Tests**: 370 → 767 → 846 unit, 19 e2e. The builder never edited a test; when an e2e test was wrong (it counted Next's route announcer as an alert) the builder stopped and the test-engineer fixed it.
+- **Reading is not running**: the code reviewer judged the toggle's action swap safe by reading React internals; the ui-reviewer pressed it three times in a browser and it saved nothing while showing "Saved." (blocker). Rule added: runtime behaviour judged only by reading is reported as "not run".
+- **Security review changed an owner decision**: measured 282 sign-in guesses/s from distinct /64s (~1.3M/h with a free /48) against a 12-character human password; the owner moved to ≥ 20 characters with a generator and a cross-connection alert instead of a lock that attackers could trigger.
+- **Lead error**: the lead told the builder not to touch spec files, contradicting its role (it owns `implemented:` flags); the builder followed the lead and reported it. `/build` now names the flags in the builder's step.
+- **Spec growth**: Q32–Q54, CAP-catalog AC4–AC21 and R1–R15, CAP-preorders.AC10, CON-10, CON-11, NFR-3, MOD-staff-access.
+- **Template fixes from this run** (branch `live-run-2-fixes`): security scan does not warn on fake credentials in test files (token formats still fail); next-ts Playwright `E2E_PORT`; next-ts testing rule on the route announcer and one worker for data-writing e2e; code-reviewer "not run" rule; `/build` flags and scoped later rounds; `components/` in the conventions layout.
+
 ## 3. Open
-- **Second live run**: `/build` a new capability (CAP-catalog) from plan to `/verify` without an existing build, to measure the loop from zero; and `/ingest` a change mid-slice.
+- **Next live run**: `/ingest` a customer change mid-slice (a CR that changes a verified capability), and `/release` with devops.
+- Local dev: Safari refuses the `Secure` staff cookie on http://localhost (Chrome and Edge accept it); a dev-only note or an HTTPS dev server option.
+- Shared UI helpers (`ignoreWhilePending`, field wrappers) are copied per feature; the next slice should promote them to `components/`.
 - Template follow-ups from the run: the shadcn CLI (4.24) added an npm `cn` package to a project that already has `@/lib/utils` (builder removed it; find the cause); the `radix-ui` umbrella pulls 57 packages (prefer per-primitive packages); ring strength per use instead of at token level; a `.env` empty-value rule for settings parsing in `security.md` or `stack.md`.
-- Cost control: reviewers rerun the whole range each round; a round-N review could be scoped to the fix diff plus the round-(N-1) findings.
+- Cost control: scoped later rounds worked in run 2 (all three PASS, no missed regressions found). Round 1 still costs three full reviews; a cheaper first pass for small slices is open.
 - Write scopes (e.g. test-engineer writes tests only) are enforced by instruction and by reviewers, not by tools. The studio (M3) enforces them with Agent SDK hooks; a Claude Code PreToolUse hook could do it earlier if the hook input identifies the subagent.
 - Cursor runs the roles in one context (no subagents assumed); reviews should use a fresh chat.
 - Not yet covered by a gate: accessibility (axe) and Python dependency audit (pip-audit). Candidates for the ui-reviewer and devops setups.

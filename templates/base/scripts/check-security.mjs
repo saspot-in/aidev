@@ -57,10 +57,12 @@ for (const rel of files()) {
   if (!TEXT_EXT.test(name) && !/^(?:Dockerfile|\.env.*)$/.test(name)) continue;
   const full = join(root, rel);
   if (!existsSync(full) || statSync(full).size > 1_000_000) continue;
+  // Tests need fake credentials: known token formats still fail there, literal assignments do not warn.
+  const isTest = /(^|\/)(tests?|e2e|__tests__)\/|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]*\.py$/.test(rel);
   readFileSync(full, "utf8").split(/\r?\n/).forEach((line, i) => {
     if (line.includes("adekit-allow-secret")) return;
     for (const [label, re] of SECRET_PATTERNS) if (re.test(line)) errors.push(`${rel}:${i + 1}: ${label}`);
-    const m = line.match(ASSIGNMENT);
+    const m = isTest ? null : line.match(ASSIGNMENT);
     if (m && !PLACEHOLDER.test(m[1])) warnings.push(`${rel}:${i + 1}: literal value assigned to a secret-like name`);
   });
 }

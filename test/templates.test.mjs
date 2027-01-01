@@ -1,7 +1,7 @@
 // Template invariants: the agent team, the commands and the security gate stay consistent.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -66,7 +66,10 @@ test("commands only delegate to agents that exist", () => {
 // check-security.mjs, run on a scratch directory (no git, so it walks the tree).
 function scan(files) {
   const dir = mkdtempSync(join(tmpdir(), "adekit-sec-"));
-  for (const [rel, text] of Object.entries(files)) writeFileSync(join(dir, rel), text);
+  for (const [rel, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true });
+    writeFileSync(join(dir, rel), text);
+  }
   const r = spawnSync(process.execPath, [join(BASE, "scripts", "check-security.mjs"), "--no-audit"], { cwd: dir, encoding: "utf8" });
   rmSync(dir, { recursive: true, force: true });
   return { code: r.status, out: r.stdout };
@@ -129,4 +132,12 @@ test("eslint in every stack ignores views/ (generated deliverables and reviewer 
     const ignores = config.match(/globalIgnores\(\[([^\]]*)\]/)?.[1] ?? "";
     for (const path of ['"views/**"', '".ai/**"']) assert.ok(ignores.includes(path), `${stack}: globalIgnores lacks ${path}`);
   }
+});
+
+test("secret scan does not warn on fake credentials in tests but still fails on known token formats there", () => {
+  const quiet = scan({ "src/auth/tests/fixtures.ts": 'const password = "correct horse battery";\n', "e2e/staff.spec.ts": 'const secret = "another-fake-value";\n' });
+  assert.equal(quiet.code, 0, quiet.out);
+  assert.doesNotMatch(quiet.out, /literal value assigned/);
+  const token = scan({ "src/auth/tests/fixtures.ts": `const key = "${fakeAws}";\n` });
+  assert.equal(token.code, 1, token.out);
 });
