@@ -125,7 +125,7 @@ function adekitDependency() {
 function wireMethod(dir) {
   const file = join(dir, "package.json");
   const pkg = JSON.parse(readFileSync(file, "utf8"));
-  pkg.scripts = { ...pkg.scripts, check: "adekit check", "views:sow": "adekit views sow" };
+  pkg.scripts = { ...pkg.scripts, check: "adekit check", "check:security": "node scripts/check-security.mjs", "views:sow": "adekit views sow" };
   pkg.devDependencies = { ...pkg.devDependencies, adekit: adekitDependency() };
   pkg.devDependencies = Object.fromEntries(Object.entries(pkg.devDependencies).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);

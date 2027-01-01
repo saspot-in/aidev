@@ -1,9 +1,29 @@
 # Security rules
 
-- Secrets only via env vars. Never commit keys, tokens, or `.env*` files. Never log secrets or PII.
-- Validate all external input at the boundary (zod or equivalent). Trust nothing from the client.
-- Authn/authz checked server-side on every protected route/action. UI hiding is not access control.
-- Parameterized queries only. No string-built SQL.
-- Escape/sanitize before rendering user content. No `dangerouslySetInnerHTML` without sanitizer.
-- Cookies: `HttpOnly`, `Secure`, `SameSite`. Keep session payloads small.
-- Pin and audit dependencies; justify each new one.
+Checked by `security-reviewer` on every change and by `npm run check:security` (secret scan + `npm audit` at high).
+
+## Secrets and config
+- Secrets only via environment variables or the host's secret store. Never in code, tests, logs, the client bundle or committed `.env*` files; `.env.example` lists names without values.
+- Client-exposed env vars (`NEXT_PUBLIC_*`, `VITE_*`) never hold secrets.
+
+## Input and output
+- Validate every external input at the boundary (zod / Pydantic): type, length, format, allowed values. Client-side checks are UX, not security.
+- Parameterized queries only; no SQL, shell commands or file paths built from input.
+- Escape on output. No `dangerouslySetInnerHTML`, `eval` or `new Function` on user data. Redirect only to known targets.
+- File uploads: check type and size server-side; store outside the web root; never trust the file name.
+
+## Access
+- Authentication and authorization on the server for every protected route, action and API call. Hiding UI is not access control.
+- Object-level checks: load records scoped to the current user or tenant (`where id = ? and owner_id = ?`), never by id alone.
+- Deny by default; new endpoints start closed.
+
+## Personal data (as listed in `spec/data.md`)
+- Collect only what the spec needs; never log it; mask it in error reports; respect retention in the spec.
+- Cookies `HttpOnly`, `Secure`, `SameSite=Lax` or stricter; small session payloads.
+
+## Abuse
+- Public, costly entry points (login, signup, order, email, upload) get rate limits or quotas.
+- Money and stock changes are atomic (transaction or conditional update) to prevent races.
+
+## Dependencies
+- Each new dependency follows `.ai/libs/README.md` and must be maintained and necessary. High or critical `npm audit` findings block `/verify`.

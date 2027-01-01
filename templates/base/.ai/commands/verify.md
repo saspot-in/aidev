@@ -1,9 +1,9 @@
 # /verify CR-### [CAP-…]
 
-Goal: prove the code matches the spec; close the CR once every capability in it is built.
+Goal: prove the slice or the whole CR is done, then close the CR when nothing is left.
 
-1. Run `npm test` (and the stack's other checks) and `npm run check`. Both must pass.
-2. Write `## Verification` in the CR: test result counts, the trace line (`x/y items verified`), conformance summary, any warnings and why they are acceptable.
-3. Report to the user in plain terms: what now works (by acceptance criterion, not by file), how to see it (command or URL), anything left out.
-4. Ask whether decisions made during the work should become `CON-#` lines or non-goals; add the confirmed ones (never invent them).
-5. Slice of a larger CR: keep `status: building`, add this build to `## Verification`, and say what is left. Whole CR done, on the user's OK: set `status: closed` and move the CR to `archive/crs/`. If a deliverable changed (scope, estimate), regenerate it: `npm run views:sow`.
+1. Gates, all must pass: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run check`, `npm run check:security` (plus stack extras such as `contract:check`).
+2. The latest `/review` round for this slice is PASS and no code changed after it (else run `/review` again).
+3. `pm` writes the summary: what now works by acceptance criterion, how to see it, what is left. Record gate results, trace line and summary in the CR's `## Verification`.
+4. Ask the human whether decisions made during the work should become `CON-#` lines or non-goals; `analyst` adds the confirmed ones.
+5. Slice of a larger CR: keep `status: building` and name the next slice. Whole CR done and the human agrees: `status: closed`, move the CR to `archive/crs/`, merge the branch (ask before pushing). Scope or estimate changed: `npm run views:sow`.

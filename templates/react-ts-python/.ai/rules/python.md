@@ -1,6 +1,6 @@
 # Python API conventions (FastAPI)
 
-Read with `conventions.md`, `stack.md`, `contract.md`. Frontend rules: `frontend.md`. Tooling: `ruff` (lint + import order + naming) and `mypy --strict` must pass.
+Read with `conventions.md`, `stack.md`, `contract.md`. Frontend rules: `frontend.md`. Tooling: `ruff` (lint, import order, naming, security rules `S`) and `mypy --strict` must pass.
 
 ## Naming
 - Modules and packages `snake_case`; classes `PascalCase`; functions, variables `snake_case`; constants `UPPER_SNAKE`; private helpers prefixed `_`.

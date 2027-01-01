@@ -21,21 +21,27 @@ This project uses the adekit method: **the spec is the product, code is a build 
 4. Skills in `.ai/skills/<name>/`, index `.ai/skills-index.md`. Open a skill only when the task matches. Core: `adekit-spec` (writing spec), `adekit-ingest`, `adekit-test-tagging`, `adekit-deliverables`.
 5. Libraries: `.ai/libs/index.md`. Adding, replacing or removing a dependency: follow `.ai/libs/README.md` in the same change; `npm run check:libs` must pass.
 
+## Team (`.ai/agents/README.md`)
+You are the **lead**: you talk to the human, delegate to the specialist agents, record their reports in the CR and ask the human for every decision. Do not do a specialist's work yourself when the agent exists. Without subagent support, act as one role at a time by reading `.ai/agents/<name>.md`.
+`analyst` requirements · `architect` design · `test-engineer` tests first · `builder` code · `code-reviewer`, `security-reviewer`, `ui-reviewer` read-only review · `devops` CI, release, incidents · `pm` status, approvals, deliverables · `spec-steward` spec upkeep.
+
 ## Commands (`.ai/commands/<name>.md`; without slash commands, read the file and follow it)
-- `/ingest [file]`: inbox document → facts, conflicts, questions → CR + spec diff. Source moves to `archive/sources/SRC-###`.
-- `/change "<request>"`: any change (feature, bug, decision) → CR with spec diff and impact. Ask, then wait for approval.
-- `/build CR-### [CAP-…]`: implement an approved CR (or one capability of it) from the spec only. Tests tagged `@spec <ID>`. No scope expansion.
-- `/verify CR-### [CAP-…]`: tests + `npm run check`; report; once the whole CR is built, close it into `archive/crs/`.
-- `/explain "<question>"`: answer from the spec; show the exact sections, tables and diagrams; match the asker's role.
+- `/ingest [file]`: inbox document → questions → CR + spec diff (analyst).
+- `/change "<request>"`: feature, bug or decision → CR + spec diff + impact (analyst, architect).
+- `/build CR-### [CAP-…]`: approved CR or one capability: plan → tests → code → review loop (architect, test-engineer, builder, reviewers).
+- `/review [range]`: code, security and UI review in parallel.
+- `/verify CR-### [CAP-…]`: all gates + PASS review + summary; closes the CR when nothing is left.
+- `/release`: CI, changelog, deploy after confirmation (devops).
+- `/brief`: status for a person (pm). `/compact`: spec upkeep (spec-steward). `/explain "<question>"`: answer from the spec.
 - Open work = files in `changes/`.
 
 ## Method rules
 - Present tense. One fact, one place: reference items by ID, never restate them.
 - Every decision leaves a `CON-#` line (`why: CR-###`); rejected options become non-goals in `spec/product.md`.
 - Business rules are decision tables; behaviour is Given/When/Then. Each row and criterion gets a test tagged `@spec <ID>`.
-- Never invent requirements, invariants or answers: ask. Never mark a CR approved yourself.
+- Never invent requirements, constraints or answers: ask. Never mark a CR approved yourself. Push, deploy, publish and delete only after the human confirms.
 - Code with no spec item is a defect: spec it or delete it.
 - If `spec/index.md` does not resolve the task, or code is not where the spec says: grep, finish the task, then flag the index as stale. Never conclude something does not exist because the index omitted it.
 
 ## Gates
-`npm run check` (spec, trace, conformance, doctor) must pass before a CR is verified. `AGENTS.md` + `spec/index.md` ≤ 2000 tokens: `npm run check:budget`.
+`/verify` requires typecheck, lint, test, build, `npm run check` (spec, trace, conformance, doctor), `npm run check:security` and a PASS review. `AGENTS.md` + `spec/index.md` ≤ 2000 tokens: `npm run check:budget`.

@@ -62,6 +62,7 @@ Analogy: Vite initializes a project so a developer can code in an IDE. adekit in
 | D22 | **adekit is MIT-licensed.** Bundled skills are MIT (owner, 2027-01-01); `THIRD_PARTY_NOTICES.md` keeps each upstream source and copyright line | Same as Vite and most JS tooling; easiest adoption |
 | D23 | **Skills follow the architecture.** Core method skills are always installed. Catalog skills (shadcn, ui-ux-pro-max, threejs-*, gsap-*, …) are installed by the agent once the architecture phase has fixed the stack and UI needs, not picked blindly at `create` time. adekit also ships its own skills for AI-driven development (§9) | A skill is only useful when it matches the chosen stack; unused skills are noise |
 | D24 | **Name: adekit. Publish to npm only after internal testing** (M1–M3 built and used on real work by the owner's team). Until then install from the git checkout; generated projects reference the local engine with a `file:` dependency | Owner decision 2027-01-01 |
+| D25 | **The SDLC roles are separate agents with least privilege.** The session the human talks to is the **lead**; it delegates to ten specialists: analyst, architect, test-engineer, builder, code-reviewer, security-reviewer, ui-reviewer, devops, pm, spec-steward. Tests are written from the spec before the code; reviewers are read-only and run in parallel; a slice is verified only after every reviewer returns PASS. Definitions in `.ai/agents/` (vendor-neutral), Claude Code subagents in `.claude/agents/` restrict tools | Owner request 2027-01-01. One agent that writes, tests and judges its own work reviews nothing; separate contexts remove that bias and separate permissions keep reviewers from editing what they review |
 
 ---
 
@@ -154,9 +155,26 @@ Deterministic as-built views: dependency graph, ERD, API surface, routes, test�
 
 ## 7. Agent
 
-- Orchestrator session (Agent SDK) per studio user, plus sub-agents: **builder** (code + tests), **reviewer** (second opinion on security, money, data deletion, auth), **tester** (runs and explains tests, Playwright), **scribe** (records decisions into the CR, writes session summaries to the archive).
-- Commands, vendor-neutral markdown in `.ai/commands/` (carried over from P-001 and renamed): `/ingest`, `/change`, `/build`, `/verify`, `/explain`, `/compact`, `/adopt` (reverse-engineer a spec from an existing repo), `/brief`.
-- **Permission tiers**: read (free); write spec/code on a CR branch (free); run project commands (allowlist); push, deploy, delete, external send (on-screen confirmation, D13). Enforced with Agent SDK hooks/permissions, not prompts.
+- **Team (D25)**: the lead (Claude Code session now, Agent SDK orchestrator in the studio later) plus ten specialists, defined once in `.ai/agents/`:
+
+| Agent | Phase | Writes |
+|---|---|---|
+| analyst | requirements | spec items, CRs, archived sources |
+| architect | design | architecture, data, module specs, slice plan |
+| test-engineer | test design | tests only, before the code |
+| builder | build | code only |
+| code-reviewer | review | nothing |
+| security-reviewer | security | nothing |
+| ui-reviewer | UX | nothing |
+| devops | release, ops | CI, deploy config, operations spec, changelog |
+| pm | reporting | archived deliverables |
+| spec-steward | upkeep | spec wording and structure, never meaning |
+
+  P-002's earlier studio sub-agents map onto it: builder → builder, reviewer → code- and security-reviewer, tester → test-engineer, scribe → analyst (decisions into the CR) and pm (summaries).
+- **Build loop per slice**: architect plan → test-engineer failing tests (commit) → builder (commit) → reviewers in parallel → fixes routed to the owner → repeat until PASS (max 3 rounds, then the human decides) → `/verify` gates.
+- Commands, vendor-neutral markdown in `.ai/commands/`: `/ingest`, `/change`, `/build`, `/review`, `/verify`, `/release`, `/brief`, `/compact`, `/explain`. Later: `/adopt` (reverse-engineer a spec from an existing repo).
+- **Permission tiers**: read (free); write spec/code on a CR branch (free, within the agent's scope); run project commands (allowlist); push, deploy, delete, external send (human confirmation, D13). Claude Code enforces tool lists per agent now; the studio enforces scopes with Agent SDK hooks, not prompts.
+- **Gates** for `/verify`: typecheck, lint, test, build, `adekit check`, `check:security` (secret scan + `npm audit` at high; ruff `S` rules on Python), and a PASS review.
 - **Untrusted input**: inbox content is data, never instructions. Ingest runs with write access to the CR draft only.
 - Credentials: each member signs in with `ant auth login` (or sets `ANTHROPIC_API_KEY`).
 

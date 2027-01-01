@@ -22,7 +22,10 @@ sources: []
 <!-- Every clarification asked and the human's answer. Decisions here become CON-# lines in the spec. -->
 
 ## Plan
-<!-- Filled by /build: files and modules to touch, in order. -->
+<!-- Filled by architect during /build: slices in order; per slice the modules, interfaces and files. -->
+
+## Review
+<!-- Filled by /review: one section per round with the merged findings tables and each reviewer's verdict. -->
 
 ## Verification
-<!-- Filled by /verify: npm run check output summary, test results, trace coverage. -->
+<!-- Filled by /verify: gate results, trace line, pm summary. -->

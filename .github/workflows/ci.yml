@@ -97,6 +97,9 @@ jobs:
       - name: Method check (spec, trace, conformance, doctor)
         working-directory: ${{ runner.temp }}/demo
         run: npm run check
+      - name: Security gate (secret scan, npm audit)
+        working-directory: ${{ runner.temp }}/demo
+        run: npm run check:security
       - name: SOW view builds
         working-directory: ${{ runner.temp }}/demo
         run: npm run views:sow
