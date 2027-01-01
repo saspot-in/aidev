@@ -222,3 +222,18 @@ test("python stack: contract:check works without git and setup:api upgrades pip 
   const setup = readFileSync(join(py, "scripts", "setup-api.mjs"), "utf8");
   assert.ok(setup.indexOf('"--upgrade", "pip"') !== -1 && setup.indexOf('"--upgrade", "pip"') < setup.indexOf("requirements-dev.txt"));
 });
+
+test("Claude Code frontmatter is valid YAML: plain values carry no ': ', ' #' or leading indicator", () => {
+  // An invalid frontmatter makes Claude Code skip the agent or command silently (found in live run 3:
+  // 6 of the 10 subagents were missing because their description contained "x: y").
+  for (const dir of [".claude/agents", ".claude/commands"]) {
+    for (const f of readdirSync(join(BASE, dir)).filter((n) => n.endsWith(".md"))) {
+      const fm = read(`${dir}/${f}`).match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+      for (const line of fm.split("\n")) {
+        const m = line.match(/^\s*(?:- )?([A-Za-z_-]+):\s+(.+)$/);
+        if (!m || /^["'|>[{]/.test(m[2])) continue;
+        assert.doesNotMatch(m[2], /: |\s#|^[@`*&!%?,\]}]/, `${dir}/${f} ${m[1]} needs quotes`);
+      }
+    }
+  }
+});

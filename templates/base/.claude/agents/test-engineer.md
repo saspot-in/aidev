@@ -1,6 +1,6 @@
 ---
 name: test-engineer
-description: Test engineer. Use at the start of every /build slice to write failing tests from the spec, tagged @spec <ID>, before any code exists. Writes test files only.
+description: "Test engineer. Use at the start of every /build slice to write failing tests from the spec, tagged @spec <ID>, before any code exists. Writes test files only."
 tools: Read, Grep, Glob, Edit, Write, Bash
 hooks:
   PreToolUse:
