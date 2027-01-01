@@ -8,9 +8,8 @@ One library per role. Process: `README.md`. Checked by `npm run check:libs`.
 | fastapi | HTTP server (api) | rules/python.md |
 | uvicorn | ASGI server (api) | rules/python.md |
 | class-variance-authority | component variants | rules/theming.md |
-| clsx | class name joining | rules/theming.md |
+| cn | Tailwind class-name merging (`cn`, shadcn's package; replaces clsx + tailwind-merge) | rules/theming.md |
 | lucide-react | icons | rules/theming.md |
 | react | UI library | rules/frontend.md |
 | react-dom | React DOM renderer | rules/frontend.md |
-| tailwind-merge | Tailwind class merging (`cn`) | rules/theming.md |
 | tw-animate-css | animation utilities | rules/theming.md |

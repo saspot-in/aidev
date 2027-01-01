@@ -10,7 +10,7 @@
 - `const form = useForm<FormValues>({ resolver: zodResolver(Schema), defaultValues })` with `FormValues = z.infer<typeof Schema>`. `defaultValues` always provided.
 - Use the shadcn `Form` / `FormField` primitives so labels, errors and ARIA are wired. Every input has a label and shows its field error.
 - The submit handler is thin: it calls a feature action or mutation and maps server errors back with `form.setError`. Business rules stay out of the component.
-- Disable submit while `formState.isSubmitting`; show a general error state for failures.
+- Block repeat submits while `formState.isSubmitting` with `aria-disabled` and an early return, not `disabled` (a disabled focused button drops keyboard focus to the page); show a general error state for failures.
 - Forbidden: one `useState` per field, duplicating validation rules outside the schema, mixing controlled and uncontrolled defaults.
 
 ## Testing
