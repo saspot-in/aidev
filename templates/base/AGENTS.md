@@ -24,8 +24,8 @@ This project uses the adekit method: **the spec is the product, code is a build 
 ## Commands (`.ai/commands/<name>.md`; without slash commands, read the file and follow it)
 - `/ingest [file]`: inbox document → facts, conflicts, questions → CR + spec diff. Source moves to `archive/sources/SRC-###`.
 - `/change "<request>"`: any change (feature, bug, decision) → CR with spec diff and impact. Ask, then wait for approval.
-- `/build CR-###`: implement an approved CR from the spec only. Tests tagged `@spec <ID>`. No scope expansion.
-- `/verify CR-###`: tests + `npm run check`; report; close the CR into `archive/crs/`.
+- `/build CR-### [CAP-…]`: implement an approved CR (or one capability of it) from the spec only. Tests tagged `@spec <ID>`. No scope expansion.
+- `/verify CR-### [CAP-…]`: tests + `npm run check`; report; once the whole CR is built, close it into `archive/crs/`.
 - `/explain "<question>"`: answer from the spec; show the exact sections, tables and diagrams; match the asker's role.
 - Open work = files in `changes/`.
 

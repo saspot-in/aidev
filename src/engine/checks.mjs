@@ -99,8 +99,8 @@ export function checkTrace(root, spec = readSpec(root), config = loadConfig(root
       else out.push(err(pl[0].file, pl[0].line, `${id} has no test tagged "@spec ${id}"`));
     }
   }
-  const pct = total ? Math.round((covered / total) * 100) : 100;
-  out.push(info("spec/", 0, `trace: ${covered}/${total} items of implemented capabilities verified by tagged tests (${pct}%)`));
+  if (total) out.push(info("spec/", 0, `trace: ${covered}/${total} items of implemented capabilities have tagged tests (${Math.round((covered / total) * 100)}%)`));
+  else out.push(info("spec/", 0, "trace: no capability is implemented yet, nothing to trace"));
   if (pending.length) out.push(info("spec/", 0, `not implemented yet: ${pending.join(", ")}`));
   return out;
 }

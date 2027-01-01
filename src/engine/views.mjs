@@ -4,19 +4,24 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { readSpec } from "./project.mjs";
 
-// Lines of a "## Heading" section (case-insensitive), without the heading.
+// Template guidance lives in HTML comments; it is never part of a deliverable.
+const stripComments = (text) => text.replace(/<!--[\s\S]*?-->/g, "");
+// Decision records stay in the spec; the customer gets the rule, not the internal pointer.
+const stripWhy = (line) => line.replace(/\s*\(why:[^)]*\)/g, "");
+
+// Lines of a "## Heading" section (case-insensitive), without the heading or comments.
 function section(file, heading) {
   if (!file) return "";
   const lines = file.lines.slice(file.bodyStart);
   const start = lines.findIndex((l) => new RegExp(`^##\\s+${heading}\\s*$`, "i").test(l.trim()));
   if (start < 0) return "";
   const end = lines.findIndex((l, i) => i > start && /^##\s/.test(l));
-  return lines.slice(start + 1, end < 0 ? undefined : end).join("\n").trim();
+  return stripComments(lines.slice(start + 1, end < 0 ? undefined : end).join("\n")).replace(/\n{3,}/g, "\n\n").trim();
 }
 
 const title = (file) => file.lines.slice(file.bodyStart).find((l) => /^#\s/.test(l))?.replace(/^#\s+/, "").trim() ?? basename(file.rel, ".md");
 const firstParagraph = (file) => {
-  const body = file.lines.slice(file.bodyStart);
+  const body = stripComments(file.lines.slice(file.bodyStart).join("\n")).split("\n");
   const h1 = body.findIndex((l) => /^#\s/.test(l));
   const para = [];
   for (const l of body.slice(h1 + 1)) {
@@ -41,7 +46,10 @@ export function sow(root) {
   const byKind = (k) => spec.files.filter((f) => f.fm?.kind === k);
   const product = byKind("product")[0];
   const quality = byKind("quality")[0];
-  const caps = byKind("capability");
+  // Capabilities in the order product.md's Scope lists them; unlisted ones follow by file name.
+  const scopeOrder = (section(product, "Scope").match(/CAP-[a-z0-9-]+/g) ?? []);
+  const rank = (c) => { const i = scopeOrder.indexOf(c.fm.id); return i < 0 ? scopeOrder.length : i; };
+  const caps = byKind("capability").sort((a, b) => rank(a) - rank(b));
   const name = product ? title(product) : basename(root);
   const out = [];
   out.push(`# Statement of Work: ${name}`, "");
@@ -64,8 +72,8 @@ export function sow(root) {
     if (summary) out.push(summary, "");
     const acs = itemsWith(c, `${c.fm.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.AC`);
     if (acs.length) out.push("Acceptance criteria:", "", ...acs, "");
-    const rules = c.lines.filter((l) => new RegExp(`^\\|\\s*${c.fm.id}\\.R\\d+`).test(l)).length;
-    if (rules) out.push(`Business rules: ${rules} decision-table row(s), listed in the specification.`, "");
+    const rules = section(c, "Rules");
+    if (rules) out.push("Business rules:", "", rules, "");
     if (c.fm.estimate_days) { totalDays += Number(c.fm.estimate_days); estimated++; }
   });
   const nfrs = quality ? itemsWith(quality, "NFR-") : [];
@@ -83,7 +91,7 @@ export function sow(root) {
     if (estimated < caps.length) out.push(`_${caps.length - estimated} capability(ies) not estimated yet._`, "");
   }
   out.push(h("Acceptance"), "", "Each acceptance criterion and business rule above is verified by an automated test tagged with its ID. Delivery is accepted when `adekit check` passes and the tagged tests pass; the trace report is attached to each delivery.", "");
-  return out.join("\n");
+  return out.map(stripWhy).join("\n");
 }
 
 const VIEWS = { sow };

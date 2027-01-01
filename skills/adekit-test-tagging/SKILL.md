@@ -34,4 +34,4 @@ def test_rejects_after_cutoff():  # @spec CAP-preorders.AC2
     ...
 ```
 
-After tagging, `npm run check` reports `trace: x/y items … verified by tagged tests`. Tests must also pass (`npm test`); trace only proves they exist.
+After tagging, `npm run check` reports `trace: x/y items of implemented capabilities have tagged tests`. Tests must also pass (`npm test`); trace only proves they exist.

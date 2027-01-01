@@ -111,11 +111,28 @@ test("SOW view is built from the spec", (t) => {
   assert.match(doc, /Customers reserve bread for next-day pickup\./);
   assert.match(doc, /### 2\.1 Preorders \(`CAP-preorders`\)/);
   assert.match(doc, /\*\*CAP-preorders\.AC2\*\*/);
-  assert.match(doc, /Business rules: 2 decision-table row/);
+  assert.match(doc, /Business rules:\n\n\| ID \| Items \| Discount \|[\s\S]*\| CAP-preorders\.R2 \| 6\+ \| 10% \|/);
+  assert.doesNotMatch(doc, /\(why:/, "internal decision pointers stay out of deliverables");
   assert.match(doc, /\*\*NFR-1\*\*/);
   assert.match(doc, /\*\*CON-1\*\* Orders close at 18:00/);
   assert.match(doc, /## 5\. Out of scope\n\n- Delivery\./);
   const numbers = [...doc.matchAll(/^## (\d+)\./gm)].map((m) => Number(m[1]));
   assert.deepEqual(numbers, numbers.map((_, i) => i + 1), "sections are numbered without gaps");
   assert.match(doc, /\| \*\*Total\*\* \| \*\*3\*\* \|/);
+});
+
+test("SOW follows the product scope order and leaves template comments out", (t) => {
+  const cap = (slug) => `---\nkind: capability\nstatus: draft\nid: CAP-${slug}\nimplemented: false\n---\n# ${slug}\n\n<!-- guidance -->\n\nDoes ${slug}.\n`;
+  const root = project({
+    "spec/product.md": "---\nkind: product\nstatus: draft\n---\n# Shop\n\n## Purpose\nSells.\n\n## Scope\n- CAP-zeta: first\n- CAP-alpha: second\n\n## Non-goals\n<!-- Rejected options. -->\n",
+    "spec/capabilities/alpha.md": cap("alpha"),
+    "spec/capabilities/zeta.md": cap("zeta"),
+  });
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const doc = sow(root);
+  const order = [...doc.matchAll(/^### \d+\.\d+ (\S+)/gm)].map((m) => m[1]);
+  assert.deepEqual(order, ["zeta", "alpha", "Preorders"]);
+  assert.match(doc, /Does zeta\./);
+  assert.doesNotMatch(doc, /<!--|guidance|Rejected options/);
+  assert.match(doc, /Out of scope\n\n_None listed\._/);
 });

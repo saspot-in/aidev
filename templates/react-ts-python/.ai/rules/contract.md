@@ -6,4 +6,4 @@ Contract = `packages/contract/openapi.json`, exported from the FastAPI app. Web 
 - Commit both generated files in the same diff as the API change.
 - Drift gate: `npm run contract:check` regenerates and runs `git diff --exit-code` on both files. Run it in CI and before finishing any task that touches the API. Needs a git repo.
 - Web uses `components["schemas"][...]` types from `schema.d.ts`; do not write twin types by hand.
-- Record contract-level guarantees as Invariants on the `contract` card, including who consumes each operation.
+- Record contract-level guarantees as `CON-#` lines in `spec/architecture.md`, including who consumes each operation.

@@ -51,8 +51,8 @@ e2e/                       # cross-module specs only
 
 1. **One capability per feature.** If describing it needs "and", split it.
 2. **Import only through the surface.** Cross-feature imports go to `@/features/<name>` (its `index.ts`), never to `@/features/<name>/api/...`. Enforced by lint in TS stacks.
-3. **`index.ts` exports the surface and nothing else**: the functions, components and types other modules need. It equals the card's `surface`. No other barrel files anywhere.
-4. **Dependency direction**: `app` → `features` → `components`/`lib`. Never upward. Features may depend on other features only through surfaces, and the feature graph must stay acyclic (`depends_on` in cards). A cycle means extract a third feature or move the shared piece down to `lib`.
+3. **`index.ts` exports the surface and nothing else**: the functions, components and types other modules need. It equals the Interface section of `spec/modules/<name>.md`. No other barrel files anywhere.
+4. **Dependency direction**: `app` → `features` → `components`/`lib`. Never upward. Features may depend on other features only through surfaces, and the feature graph must stay acyclic (`depends_on` in `spec/modules/<name>.md`; `npm run check` enforces it). A cycle means extract a third feature or move the shared piece down to `lib`.
 5. **Promote late.** Code starts inside the feature that needs it. Move to `lib/` or `components/` only when a second feature needs it AND it has no domain knowledge. Duplicating 10 lines beats a wrong abstraction.
 6. **Pure core, thin edges.** Business rules live in pure functions in `model/` (or `service`); handlers, components and data access stay thin and call into them. Pure code is what unit tests target.
 7. **No shared mutable module state.** Pass dependencies in; no hidden singletons except framework-required ones.
@@ -70,7 +70,7 @@ Design principles (SOLID) live in `solid.md`; follow them alongside this section
 - **Errors**: never swallow. Throw or return typed errors; convert to HTTP/UI messages only at the edge. No empty `catch`. Log once, where handled.
 - **Validation**: parse untrusted input at the boundary, trust typed data inside.
 - **Async**: no floating promises; `await` or return them. No `.then` chains mixed with `await`.
-- **Comments**: explain why, constraints and non-obvious decisions; never restate the code. Link ADR/INV ids where a rule shapes the code. No commented-out code; git remembers.
+- **Comments**: explain why, constraints and non-obvious decisions; never restate the code. Link spec IDs (`CON-#`, `CAP-x.R#`) where a rule shapes the code. No commented-out code; git remembers.
 - **No dead code, no TODO without an owner or plan id** (`TODO(P-012): …`).
 - **Config and magic values**: read env in one module (`lib/env`), export typed values. No inline literals for limits, URLs, timeouts; name them.
 - **Logging**: use the framework logger, not `console.log` (lint warns).
@@ -79,6 +79,6 @@ Design principles (SOLID) live in `solid.md`; follow them alongside this section
 
 ## 5. Change hygiene
 
-- Touching a module's behavior or surface: update its card in the same change. New constraint discovered: add an `INV-#`.
+- Touching a module's behavior or interface: update `spec/modules/<name>.md` in the same change. New constraint discovered: propose a `CON-#` to the user (never invent one).
 - Keep diffs single-purpose. Refactor and feature in separate commits.
 - New folder or naming pattern not covered here: add the rule here before repeating it.

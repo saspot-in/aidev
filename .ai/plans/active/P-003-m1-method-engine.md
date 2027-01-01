@@ -84,12 +84,32 @@ Generated projects get `adekit` as a devDependency: `file:<checkout>` when creat
 
 ## 6. Results
 
-_(to fill after step 5)_
+Validation run, 2027-01-01. Brief: `examples/briefs/bakery-preorders.md` (owner email, one internal contradiction, several gaps). Fresh `next-ts` project. The commands were run by Claude Code in the adekit repo session, following the generated `.ai/commands/*.md` files as written. The customer's answers and the approval were given by the same session playing the owner: this proves the mechanics, not the quality of questioning by a real agent with a real human. A run with a real user is still open (below).
+
+| Done-when item | Result |
+|---|---|
+| 1 `/ingest` → spec + CR, brief archived | PASS. CR-001 (tier `review`: scope and personal data). 4 capabilities, 12 acceptance criteria, 9 decision-table rows (discount, pickup day), NFR-1/2, CON-1/2, 3 entities, 5 non-goals, glossary. The contradiction (loyalty 5%) and 9 gaps became 10 questions. Brief moved to `archive/sources/SRC-001-…`; inbox empty. `npm run check` PASS. |
+| 2 SOW | PASS. `npm run views:sow` builds a 9-section SOW with estimate (9 days). |
+| 3 `/build` one capability, tests tagged | PASS. CAP-preorders: 3 modules (preorders, catalog, closed-days), 24 vitest tests, all 5 ACs and 9 rows tagged. One decision the spec did not settle (storage) was asked during build and became CON-3. |
+| 4 `adekit check` | PASS: trace 14/14, conformance 3 modules / 2 edges, doctor clean; typecheck, lint, build, check:libs pass. Negative checks in the same project: removing one tag → trace error at the row's line; removing a `depends_on` → conformance error at the import's line. |
+| 5 CI | `none` stack added; every stack runs `npm run check` and `views:sow`. |
+
+Defects found and fixed in this step:
+- `/build` took a whole CR only; a CR with four capabilities needs slices. `/build` and `/verify` now take `[CAP-…]`; a CR closes when every capability is built.
+- The SOW listed capabilities by file name, leaked `(why: CR-###)` pointers, summarised rules as a count, and printed template comments for empty sections. Now: product Scope order, no `why`, rule tables included, comments stripped.
+- Trace said `0/0 … (100%)` before anything was built; now says nothing is implemented yet. "Verified" became "have tagged tests" (trace proves a test exists, not that it passes).
+- Rules and the libs guide still described the old model (cards, `verified_by`, ADRs, `INV-#`). Rewritten to spec modules, `@spec` tags and `CON-#` through a CR.
+- `next build` (Next 16) rewrote `tsconfig.json` in every fresh next-ts project. The template now ships Next's own format.
+
+Known limits, left for later:
+- Trace checks that a tag exists anywhere in a test file, not that the tagged test passes (`/verify` runs `npm test` separately). Next: read a test reporter's JSON so trace counts only passing tests.
+- The CR's spec diff is written by hand. Next: `adekit diff` listing added, changed and removed IDs between two commits.
+- Not yet tried with a real user answering the questions, with Cursor, or on the split stacks.
 
 ## Checklist
 
-- [x] 1 engine core + tests (19 node:test cases: valid fixture + one case per rule)
+- [x] 1 engine core + tests (20 node:test cases: valid fixture + one case per rule)
 - [x] 2 conformance + SOW view
 - [x] 3 templates + CLI (all four stacks scaffold, install and pass `npm run check`; TS/Python stacks also typecheck/lint/test/build/contract:check)
 - [x] 4 CI (`none` in the matrix; `npm run check` + `views:sow` in every scaffolded project)
-- [ ] 5 validation run recorded
+- [x] 5 validation run recorded (§6)
