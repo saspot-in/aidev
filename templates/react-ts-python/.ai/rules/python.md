@@ -1,6 +1,6 @@
 # Python API conventions (FastAPI)
 
-Read with `conventions.md`, `stack.md`, `contract.md`. Frontend rules: `frontend.md`. Tooling: `ruff` (lint + import order + naming) and `mypy --strict` must pass.
+Read with `conventions.md`, `stack.md`, `contract.md`. Frontend rules: `frontend.md`. Tooling: `ruff` (lint, import order, naming, security rules `S`) and `mypy --strict` must pass.
 
 ## Naming
 - Modules and packages `snake_case`; classes `PascalCase`; functions, variables `snake_case`; constants `UPPER_SNAKE`; private helpers prefixed `_`.
@@ -15,7 +15,6 @@ service.py          # business logic; plain Python, no FastAPI imports
 repo.py             # data access; the only module that touches the database/external APIs
 model.py            # Pydantic models (API shapes) and domain types
 tests/test_*.py
-_ai.md
 ```
 - Direction: `api` -> `service` -> `repo`. Never upward, never skipping. `service.py` declares the small `Protocol` ports it needs and receives implementations as arguments; `api.py` supplies them through `Depends` providers (composition root), tests pass fakes (see `solid.md` D). `service.py` raises domain exceptions (`class OrderNotFound(DomainError)`); only `api.py` converts them to `HTTPException`.
 - Other features import only what `__init__.py` exports; never `app.features.x.repo`.

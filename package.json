@@ -1,13 +1,14 @@
 {
-  "name": "aidev",
+  "name": "adekit",
   "version": "0.1.0",
   "license": "MIT",
   "description": "Project scaffolder with an agent-friendly context layer (.ai/ map, module cards, plans, skills index)",
   "type": "module",
-  "bin": { "aidev": "src/cli.mjs" },
+  "bin": { "adekit": "src/cli.mjs" },
   "files": ["src", "templates", "skills"],
   "engines": { "node": ">=20" },
   "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
     "skills:index": "node templates/base/scripts/build-skills-index.mjs --skills-dir skills --out skills/INDEX.md",
     "check:budget": "cd templates/base && node scripts/check-budget.mjs"
   },

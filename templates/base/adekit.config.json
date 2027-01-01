@@ -1,0 +1,6 @@
+{
+  "profile": "solo",
+  "stack": "__STACK__",
+  "moduleRoots": __MODULE_ROOTS__,
+  "specLineBudget": 400
+}

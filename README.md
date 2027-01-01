@@ -1,4 +1,4 @@
-# aidev
+# adekit
 
 **A project starter for working with AI coding agents.** One command creates a new project (or adds to an existing repo) with the files an agent needs to find its way around, follow your conventions, and remember why the code looks the way it does. It works with Claude Code, Cursor and other agents that read `AGENTS.md`.
 
@@ -10,7 +10,7 @@ npx github:saspot-in/aidev create my-site
 
 An agent opening an unfamiliar repo usually greps around blindly, spends tens of thousands of tokens getting oriented, and has no memory of decisions made in earlier sessions. So it re-proposes rejected designs and breaks constraints nobody wrote down.
 
-aidev generates a small context layer to fix that:
+adekit generates a small context layer to fix that:
 
 - a short **map** of what lives where (always loaded, about 1k tokens with the router),
 - a **card per module** with its purpose, invariants and gotchas (loaded only when a task touches that module),
@@ -42,7 +42,7 @@ npx github:saspot-in/aidev create my-site --stack next-ts --skills all --yes
 | `--existing` | add into a non-empty folder; files that already exist are never overwritten and are listed at the end |
 | `--yes` | no prompts |
 
-Add aidev to a repo you already cloned (run inside it):
+Add adekit to a repo you already cloned (run inside it):
 
 ```bash
 npx github:saspot-in/aidev create my-site --dir . --existing --stack next-ts --skills all --yes

@@ -1,6 +1,6 @@
 # express
 
-**Role:** HTTP server for a Node API. In `react-ts-node` this role belongs to Fastify: use this preset only in a project that replaces Fastify (needs an ADR and a migration plan) or a Node project with no server yet.
+**Role:** HTTP server for a Node API. In `react-ts-node` this role belongs to Fastify: use this preset only in a project that replaces Fastify (needs a CR that changes the stack constraint, plus a migration plan) or a Node project with no server yet.
 **Version:** <verify; use Express 5, which forwards async errors natively>
 
 ## Where it lives

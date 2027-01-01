@@ -1,0 +1,11 @@
+# /build CR-### [CAP-…]
+
+Goal: implement one approved CR, or one capability of it (a slice), through the team. Team guide: `.ai/agents/README.md`.
+
+1. Refuse unless the CR has `status: approved` or `building`. Work on branch `cr/CR-###-<slug>` (create it from the current main branch if missing). Set `status: building`.
+2. No slice given and the CR has several capabilities: build them one by one in the plan's order.
+3. `architect`: slice plan and module specs (skip when `## Plan` already covers this slice). Relay any decision to the human; record it.
+4. `test-engineer`: failing tests for the slice. Commit `test(CR-###): <slice>`.
+5. `builder`: make them pass with all gates green. Commit `feat(CR-###): <slice>`.
+6. Run `/review`. On CHANGES REQUIRED: route each blocker and major to its owner (`builder`; `test-engineer` for wrong tests; `analyst` or `architect` for spec problems), commit `fix(CR-###): review round <n>`, review again. After 3 rounds without PASS, stop and ask the human.
+7. Record plan, commits and review verdicts in the CR. Continue with `/verify CR-### [CAP-…]`.

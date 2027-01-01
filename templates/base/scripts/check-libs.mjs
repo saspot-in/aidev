@@ -83,7 +83,7 @@ if (missing.length) {
     `Undocumented dependencies: ${list}\n` +
     "Follow .ai/libs/README.md now, in this same change: check the role in .ai/libs/index.md (one library per role), " +
     "create .ai/libs/<lib>.md (copy .ai/libs/presets/<lib>.md if it exists, else _TEMPLATE.md), wrap the library in one adapter module, " +
-    "add the row to index.md, and record an ADR/INV if it constrains code. Then run: npm run check:libs";
+    "add the row to index.md, and record a CON-# in the spec (through a CR) if it constrains code. Then run: npm run check:libs";
   console.error(msg);
   process.exit(hookMode ? 2 : 1);
 }

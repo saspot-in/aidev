@@ -1,0 +1,6 @@
+# Team members, their lens (how the agent explains things to them) and the spec areas they approve.
+# Lenses: business, pm, architect, developer, tester, ops. Voice settings are personal (~/.adekit/profile.json).
+members:
+  - name: owner
+    lens: developer
+    approves: ["*"]

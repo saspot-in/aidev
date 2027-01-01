@@ -1,8 +1,11 @@
 #!/usr/bin/env node
-// aidev — scaffold a project with the agent context layer.
-//   aidev create [name] [--stack next-ts] [--skills a,b|all|none] [--yes] [--dir path] [--existing]
-//   aidev add-skill <name...>        (run inside a project)
-//   aidev skills                     (list catalog)
+// adekit — scaffold a project with the agent context layer.
+//   adekit create [name] [--stack next-ts] [--skills a,b|all|none] [--yes] [--dir path] [--existing]
+//   adekit add-skill <name...>        (run inside a project)
+//   adekit skills                     (list catalog)
+//   adekit check [spec|trace|conformance|doctor|all]   (run inside a project; P-003 §3)
+//   adekit doctor
+//   adekit views sow
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,21 +22,32 @@ const STACKS = {
   "next-ts": {
     label: "Next.js (App Router) + TypeScript",
     overlays: ["next-ts"],
+    moduleRoots: ["src/features"],
     summary:
       "Next.js (App Router) · TypeScript strict · Tailwind CSS · shadcn/ui + Radix + Magic UI · single theme in `theme.css`. Backend via Server Components/Actions/Route Handlers.",
   },
   "react-ts-node": {
     label: "React (Vite) + Node API (Fastify), all TypeScript",
     overlays: ["_web", "react-ts-node"],
+    moduleRoots: ["apps/web/src/features", "apps/api/src/features"],
+    specIndex: "- modules/health.md: MOD-health: API liveness endpoint",
     summary:
       "npm workspaces: `apps/web` (React 19 + Vite + Tailwind + shadcn/Radix/Magic UI, theme in root `theme.css`), `apps/api` (Node + Fastify + zod), `packages/contract` (shared zod schemas = API contract).",
   },
   "react-ts-python": {
     label: "React (Vite) + Python API (FastAPI)",
     overlays: ["_web", "react-ts-python"],
+    moduleRoots: ["apps/web/src/features", "apps/api/app/features"],
+    specIndex: "- modules/health.md: MOD-health: API liveness endpoint",
     setup: "npm run setup:api   # creates apps/api/.venv and installs Python deps",
     summary:
       "`apps/web` (React 19 + Vite + Tailwind + shadcn/Radix/Magic UI, theme in root `theme.css`) + `apps/api` (Python + FastAPI). Contract = OpenAPI (`packages/contract/openapi.json`) → generated TS types; drift gated by `npm run contract:check`.",
+  },
+  none: {
+    label: "No stack yet (method only; pick the stack later through a CR)",
+    overlays: ["none"],
+    moduleRoots: [],
+    summary: "Not chosen yet. The stack is decided through a CR once requirements are clear; record it here and in `adekit.config.json`.",
   },
 };
 
@@ -97,8 +111,25 @@ function replaceTokens(dir, tokens) {
   }
 }
 
-// Skills that every project gets (AGENTS.md depends on them). Installed from the local catalog only.
-const CORE_SKILLS = ["caveman"];
+// Skills that every project gets (AGENTS.md and .ai/commands depend on them). Installed from the local catalog only.
+const CORE_SKILLS = ["adekit-spec", "adekit-ingest", "adekit-test-tagging", "adekit-deliverables"];
+
+// How a generated project depends on adekit. From a git checkout (internal testing, before any npm release;
+// P-002 D24) it links the checkout; from an installed package it pins the running version.
+function adekitDependency() {
+  if (existsSync(join(ROOT, ".git"))) return `file:${ROOT.replaceAll("\\", "/")}`;
+  return `^${JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version}`;
+}
+
+// Adds the method scripts and the adekit dev dependency to the stack's package.json.
+function wireMethod(dir) {
+  const file = join(dir, "package.json");
+  const pkg = JSON.parse(readFileSync(file, "utf8"));
+  pkg.scripts = { ...pkg.scripts, check: "adekit check", "check:security": "node scripts/check-security.mjs", "views:sow": "adekit views sow" };
+  pkg.devDependencies = { ...pkg.devDependencies, adekit: adekitDependency() };
+  pkg.devDependencies = Object.fromEntries(Object.entries(pkg.devDependencies).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
+}
 
 // Skill docs reference their own files as `skills/<name>/...`; in a project they live under `.ai/skills/`
 // (vendor-neutral, works in any agent/IDE). Also normalize the python launcher for the OS doing the scaffold.
@@ -129,7 +160,7 @@ function installSkills(targetDir, names) {
 
 async function create({ flags, pos }) {
   const interactive = !flags.yes && process.stdin.isTTY;
-  if (interactive) p.intro("aidev create");
+  if (interactive) p.intro("adekit create");
 
   let name = pos[0];
   if (!name) {
@@ -176,13 +207,20 @@ async function create({ flags, pos }) {
   }
 
   // Build in a staging dir, then merge into the target. Files already in the target are never overwritten.
-  const staging = mkdtempSync(join(tmpdir(), "aidev-"));
+  const staging = mkdtempSync(join(tmpdir(), "adekit-"));
   const skipped = [];
   try {
     cpSync(join(TEMPLATES, "base"), staging, { recursive: true });
     for (const overlay of STACKS[stack].overlays) cpSync(join(TEMPLATES, overlay), staging, { recursive: true });
     for (const f of ["gitignore", "gitattributes"]) if (existsSync(join(staging, f))) renameSync(join(staging, f), join(staging, `.${f}`));
-    replaceTokens(staging, { __PROJECT_NAME__: slug(basename(name)), __STACK_SUMMARY__: STACKS[stack].summary });
+    replaceTokens(staging, {
+      __PROJECT_NAME__: slug(basename(name)),
+      __STACK_SUMMARY__: STACKS[stack].summary,
+      __STACK_SPEC_INDEX__: STACKS[stack].specIndex ?? "",
+      __STACK__: stack,
+      __MODULE_ROOTS__: JSON.stringify(STACKS[stack].moduleRoots),
+    });
+    wireMethod(staging);
     installSkills(staging, skills);
     mkdirSync(target, { recursive: true });
     cpSync(staging, target, {
@@ -202,7 +240,8 @@ async function create({ flags, pos }) {
   const kept = skipped.length ? `\n  kept existing (not overwritten): ${skipped.join(", ")}` : "";
   const done = `Created ${target}\n  stack:  ${stack}\n  skills: ${skills.length ? skills.join(", ") : "none"}${kept}`;
   const setup = STACKS[stack].setup ? `\n${STACKS[stack].setup}` : "";
-  const next = `cd ${basename(target)}\nnpm install${setup}\nnpm run check:budget\nnpx playwright install chromium   # once, for e2e\nnpm run dev`;
+  const app = stack === "none" ? "" : "\nnpx playwright install chromium   # once, for e2e\nnpm run dev";
+  const next = `cd ${basename(target)}\nnpm install${setup}\nnpm run check${app}\nthen, in your agent: put a brief in inbox/ and run /ingest`;
   if (interactive) {
     p.note(next, "Next");
     p.outro(done);
@@ -210,7 +249,7 @@ async function create({ flags, pos }) {
 }
 
 function addSkill({ pos }) {
-  if (!pos.length) throw new Error("usage: aidev add-skill <name...>");
+  if (!pos.length) throw new Error("usage: adekit add-skill <name...>");
   if (!existsSync(join(process.cwd(), "AGENTS.md"))) throw new Error("run inside a project root (AGENTS.md not found)");
   installSkills(process.cwd(), pos);
   console.log(`installed: ${pos.join(", ")}; skills index updated`);
@@ -222,13 +261,28 @@ function listSkills() {
   for (const s of cat) console.log(`${s.name.padEnd(28)} ${s.description}`);
 }
 
+const USAGE = `usage:
+  adekit create [name] [--stack next-ts|react-ts-node|react-ts-python|none] [--skills a,b|all|none] [--yes]
+  adekit add-skill <name...>
+  adekit skills
+  adekit check [spec|trace|conformance|doctor|all]
+  adekit doctor
+  adekit views sow`;
+
 const [cmd, ...rest] = process.argv.slice(2);
 const args = parseArgs(rest);
 try {
   if (cmd === "create") await create(args);
   else if (cmd === "add-skill") addSkill(args);
   else if (cmd === "skills") listSkills();
-  else console.log("usage:\n  aidev create [name] [--stack next-ts] [--skills a,b|all|none] [--yes]\n  aidev add-skill <name...>\n  aidev skills");
+  else if (cmd === "check" || cmd === "doctor") {
+    const { runChecks } = await import("./engine/run.mjs");
+    const { errors } = await runChecks(process.cwd(), cmd === "doctor" ? "doctor" : args.pos[0] ?? "all");
+    process.exitCode = errors ? 1 : 0;
+  } else if (cmd === "views") {
+    const { buildView } = await import("./engine/views.mjs");
+    console.log(`wrote ${buildView(process.cwd(), args.pos[0] ?? "sow")}`);
+  } else console.log(USAGE);
 } catch (e) {
   console.error(`error: ${e.message}`);
   process.exit(1);

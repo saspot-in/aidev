@@ -11,7 +11,7 @@
 - Paths kebab-case, plural for collections: `/user-profiles/:id`. Define path builders in the feature (`profilePath(id)`) so links are not string-concatenated inline.
 - Lazy-load route components (`lazy`) per feature. Provide an error element and a catch-all not-found route.
 - Navigation side effects (`useNavigate`) live in feature hooks or handlers, not in presentational components.
-- Data loading: if a data-fetching library is in use (tanstack-query), do not also use route loaders for the same data. Pick one and record it in an ADR.
+- Data loading: if a data-fetching library is in use (tanstack-query), do not also use route loaders for the same data. Pick one and record it as a `CON-#` in `spec/architecture.md` through a CR.
 - Forbidden: reading `window.location` directly, hardcoded URLs in components.
 
 ## Testing

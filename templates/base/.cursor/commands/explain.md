@@ -1,0 +1,1 @@
+Read `.ai/commands/explain.md` and follow it exactly. Arguments: whatever the user typed after the command. Agents named there are defined in `.ai/agents/`: run each role yourself, one at a time, as `.ai/agents/README.md` describes for tools without subagents.

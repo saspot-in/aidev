@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>aidev · voice spike</title>
+<title>adekit · voice spike</title>
 <style>
   :root { color-scheme: light dark; --accent: #2f6fed; --hot: #d93025; --muted: #888; }
   body { font: 15px/1.5 system-ui, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; }
@@ -49,7 +49,7 @@ const voiceSel = document.getElementById("voice");
 const speedIn = document.getElementById("speed");
 const speedV = document.getElementById("speedv");
 const voiceNote = document.getElementById("voicenote");
-const saved = JSON.parse(localStorage.getItem("aidev.voice") ?? "{}");
+const saved = JSON.parse(localStorage.getItem("adekit.voice") ?? "{}");
 let piperList = [], defaultPiper = null, systemVoice = null;
 speedIn.value = saved.speed ?? 1;
 speedV.textContent = `${Number(speedIn.value).toFixed(2)}×`;
@@ -75,7 +75,7 @@ function buildVoiceList() {
   const hidden = all.length - local.length;
   voiceSel.innerHTML = "";
   const g1 = document.createElement("optgroup");
-  g1.label = "Piper (aidev model)";
+  g1.label = "Piper (adekit model)";
   for (const v of piperList) g1.append(new Option(v.label, `piper:${v.id}`));
   const g2 = document.createElement("optgroup");
   g2.label = "This computer";
@@ -91,7 +91,7 @@ function applyVoice() {
   const [engine, ...rest] = voiceSel.value.split(":");
   const id = rest.join(":");
   systemVoice = engine === "system" ? speechSynthesis.getVoices().find((v) => v.voiceURI === id) : null;
-  localStorage.setItem("aidev.voice", JSON.stringify({ value: voiceSel.value, speed: Number(speedIn.value) }));
+  localStorage.setItem("adekit.voice", JSON.stringify({ value: voiceSel.value, speed: Number(speedIn.value) }));
   saved.value = voiceSel.value;
   saved.speed = Number(speedIn.value);
   if (ws.readyState === 1) ws.send(JSON.stringify({ type: "voice", engine, id, speed: Number(speedIn.value) }));

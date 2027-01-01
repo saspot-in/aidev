@@ -10,7 +10,6 @@ api/service.ts      # business logic; no Fastify types; pure where possible
 api/repo.ts         # data access; the only place that talks to the database/external APIs
 model/              # domain types, pure rules
 tests/
-_ai.md
 ```
 - Dependency direction inside a feature: `routes` → `service` → `repo`. Never upward, never skipping. The service is a factory (`createXService({ repo, now })`) that depends on small ports it declares (see `solid.md` D); `app.ts` builds the real repo and injects it, tests inject fakes.
 - `src/app.ts` builds the app and registers each feature (`registerX(app)`); `src/index.ts` only starts the server. Nothing else touches `listen`.

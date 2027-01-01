@@ -2,7 +2,7 @@
 
 **Role:** global client state (and, with RTK Query, server-state caching). Take this role only if the user chose Redux; otherwise prefer zustand.
 **Version:** <verify against installed docs>
-**Why this one:** <ADR required: Redux conflicts with the "state local first" rule in frontend.md, so justify global state>
+**Why this one:** <CR required: Redux conflicts with the "state local first" rule in frontend.md, so justify global state>
 
 ## Where it lives
 - Composition root: `src/lib/store.ts` (`configureStore`, `RootState`, `AppDispatch`) and `src/lib/store-hooks.ts` (typed `useAppDispatch`, `useAppSelector`).

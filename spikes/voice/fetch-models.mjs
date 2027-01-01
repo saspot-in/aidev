@@ -1,4 +1,4 @@
-// Downloads the spike's speech models into ~/.aidev/models (P-002 D16).
+// Downloads the spike's speech models into ~/.adekit/models (P-002 D16).
 // Usage: node fetch-models.mjs [name ...]   (no names = default set; "bench" = models bench.mjs compares)
 import { createWriteStream, existsSync, mkdirSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
@@ -7,7 +7,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { execFileSync } from "node:child_process";
 
-export const MODELS_DIR = process.env.AIDEV_MODELS_DIR ?? join(homedir(), ".aidev", "models");
+export const MODELS_DIR = process.env.ADEKIT_MODELS_DIR ?? join(homedir(), ".adekit", "models");
 const BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download";
 
 // name -> release path. Archives extract to a folder with the archive's base name.

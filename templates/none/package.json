@@ -1,0 +1,13 @@
+{
+  "name": "__PROJECT_NAME__",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:budget": "node scripts/check-budget.mjs",
+    "check:libs": "node scripts/check-libs.mjs",
+    "skills:index": "node scripts/build-skills-index.mjs"
+  },
+  "devDependencies": {
+    "js-tiktoken": "^1.0.20"
+  }
+}

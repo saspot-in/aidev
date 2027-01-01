@@ -1,0 +1,15 @@
+# Approval policy (P-002 D9). The agent proposes a tier for every CR; a human approves.
+# auto   : low risk. Merged after checks pass; listed in the next briefing; one-step revert.
+# brief  : short summary (spoken in the studio), then "approve".
+# review : guided walkthrough of the spec diff before approval.
+default_tier: brief
+
+# Any match raises the CR to at least this tier.
+raise_to_review:
+  - touches a CON-# constraint or an NFR-#
+  - touches security, authentication, payments, personal data or data deletion
+  - changes scope (adds or removes a capability) or an external contract
+  - is hard to reverse (data migration, public API change)
+allow_auto:
+  - copy, style or documentation changes with no spec item change
+  - dependency patch updates with passing checks

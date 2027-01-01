@@ -2,7 +2,7 @@
 // No LLM yet: the reply is an echo, so the timings shown are the local speech budget only.
 //   node server.mjs   then open http://localhost:4317
 // Env: STT=moonshine-base|moonshine-tiny|whisper-base  TTS=<default Piper voice>  THREADS=4
-// Voices: every installed Piper model (~/.aidev/models/vits-piper-*) plus the OS's local voices, which the
+// Voices: every installed Piper model (~/.adekit/models/vits-piper-*) plus the OS's local voices, which the
 // browser speaks itself (engine "system": the server sends text, not audio). Online browser voices are
 // filtered out in the page, so text never leaves the machine either.
 import { createServer } from "node:http";

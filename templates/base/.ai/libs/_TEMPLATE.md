@@ -2,7 +2,7 @@
 
 **Role:** <one role, e.g. "client state management">. Only one library holds this role (see `index.md`).
 **Version:** <major.minor verified against its docs on YYYY-MM-DD>
-**Why this one:** <one line; alternatives considered/rejected, ADR-### if any>
+**Why this one:** <one line; alternatives considered/rejected, CR-### if any>
 
 ## Where it lives
 - Adapter (the only file that imports the library): `<path>`
@@ -25,4 +25,4 @@
 <secrets, PII, bundle size, N+1, pagination, etc. Only what matters here>
 
 ## Invariants emitted
-- <INV-# lines added to cards, or "none">
+- <CON-# lines added to the spec, or "none">
