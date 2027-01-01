@@ -2,7 +2,7 @@
 
 Terse mode: no filler. Code/commits: write normal.
 
-- Design + decisions: `.ai/plans/active/P-001-aidev-bootstrap.md`. Do not relitigate §2/§3.
+- Design + decisions: `.ai/plans/active/P-002-ade.md` (ADE initializer; supersedes P-001, now in `.ai/plans/done/`). Do not relitigate its §2/§3.
 - `templates/base/` = files copied into every generated project. `templates/<stack>/` = overlay (`templates/_web/` = shared by the two split stacks). Edit those, not generated output.
 - CLI: `src/cli.mjs` (plain ESM, no build). Stack registry: `STACKS` in that file.
 - Skill catalog: `skills/`. Index helper: `templates/base/scripts/build-skills-index.mjs`.
