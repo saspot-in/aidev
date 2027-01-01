@@ -18,7 +18,7 @@ This project uses the adekit method: **the spec is the product, code is a build 
 1. Resolve the task to spec items and modules via `spec/index.md`.
 2. Load only those files (`spec/capabilities/<x>.md`, `spec/modules/<x>.md`) and the constraints (`CON-#`) and NFRs they reference.
 3. Rules in `.ai/rules/`. Before code ALWAYS load `conventions.md` and `solid.md`; then by task: UI `frontend.md` + `theming.md`; framework `stack.md` + its framework file; API shapes `contract.md` (if present); tests `testing.md`; auth/input/secrets `security.md`. Baseline `core.md`.
-4. Skills in `.ai/skills/<name>/`, index `.ai/skills-index.md`. Open a skill only when the task matches. Core: `adekit-spec` (writing spec), `adekit-ingest`, `adekit-test-tagging`, `adekit-deliverables`.
+4. Skills in `.ai/skills/<name>/`, index `.ai/skills-index.md`. Open a skill only when the task matches. Core: `caveman` (always on, see Output), `adekit-spec` (writing spec), `adekit-ingest`, `adekit-test-tagging`, `adekit-deliverables`.
 5. Libraries: `.ai/libs/index.md`. Adding, replacing or removing a dependency: follow `.ai/libs/README.md` in the same change; `npm run check:libs` must pass.
 
 ## Team (`.ai/agents/README.md`)
@@ -34,6 +34,9 @@ You are the **lead**: you talk to the human, delegate to the specialist agents, 
 - `/release`: CI, changelog, deploy after confirmation (devops).
 - `/brief`: status for a person (pm). `/compact`: spec upkeep (spec-steward). `/explain "<question>"`: answer from the spec.
 - Open work = files in `changes/`.
+
+## Output (every agent, the lead included)
+Chat and agent reports: caveman, level full (`.ai/skills/caveman/SKILL.md`), to cut tokens while keeping every fact, ID, path and number. Written in normal prose: files people or tools read (spec, CR, code, comments, tests, commits, UI text, `views/`), questions the human must decide, and what the skill's Auto-Clarity names (security warnings, irreversible actions). The human can switch it off ("normal mode").
 
 ## Method rules
 - Present tense. One fact, one place: reference items by ID, never restate them.

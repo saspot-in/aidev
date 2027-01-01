@@ -112,7 +112,7 @@ function replaceTokens(dir, tokens) {
 }
 
 // Skills that every project gets (AGENTS.md and .ai/commands depend on them). Installed from the local catalog only.
-const CORE_SKILLS = ["adekit-spec", "adekit-ingest", "adekit-test-tagging", "adekit-deliverables"];
+const CORE_SKILLS = ["caveman", "adekit-spec", "adekit-ingest", "adekit-test-tagging", "adekit-deliverables"];
 
 // How a generated project depends on adekit. From a git checkout (internal testing, before any npm release;
 // P-002 D24) it links the checkout; from an installed package it pins the running version.
