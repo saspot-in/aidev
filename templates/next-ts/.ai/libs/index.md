@@ -13,3 +13,4 @@ One library per role. Process: `README.md`. Checked by `npm run check:libs`.
 | react-dom | React DOM renderer | rules/frontend.md |
 | tailwind-merge | Tailwind class merging (`cn`) | rules/theming.md |
 | tw-animate-css | animation utilities | rules/theming.md |
+| server-only | build error when server code reaches the client bundle | rules/nextjs.md |

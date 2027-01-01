@@ -21,4 +21,4 @@ The CR and its `## Plan`, the capabilities in the slice, the module specs (inter
 Tests added (file, count, IDs covered) · IDs you could not test and why · spec or interface ambiguities found.
 
 ## Never
-Write or change production code · weaken an assertion to make code pass · tag a test with an ID it does not verify.
+Write or change production code, or a reference implementation of it anywhere (in or outside the repo): the builder writes the code from the spec and your tests · weaken an assertion to make code pass · tag a test with an ID it does not verify.

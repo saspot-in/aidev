@@ -39,5 +39,6 @@ export default defineConfig([
   ...nextTs,
   conventions,
   featureSurface,
-  globalIgnores([".next/**", "out/**", "node_modules/**", "next-env.d.ts"]),
+  // views/ holds generated deliverables and reviewer scratch files (gitignored); .ai/ holds method files and skills
+  globalIgnores([".next/**", "out/**", "node_modules/**", "next-env.d.ts", ".ai/**", "views/**"]),
 ]);

@@ -37,7 +37,7 @@ const featureSurface = {
 };
 
 export default defineConfig([
-  globalIgnores(["**/dist/**", "**/node_modules/**", ".ai/**"]),
+  globalIgnores(["**/dist/**", "**/node_modules/**", ".ai/**", "views/**"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   conventions,

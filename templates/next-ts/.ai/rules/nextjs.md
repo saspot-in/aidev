@@ -1,6 +1,6 @@
 # Next.js conventions (App Router)
 
-Read with `conventions.md`, `frontend.md`, `stack.md`.
+Read with `conventions.md`, `frontend.md`, `stack.md`. Next.js APIs change between versions: check the docs of the installed version in `node_modules/next/dist/docs/` before relying on memory.
 
 ## Routing glue vs features
 - `src/app/**` holds only routing files: `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `route.ts`. Each is a thin shell that imports from `@/features/<name>` and returns it. No business logic, no data shaping.

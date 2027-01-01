@@ -98,3 +98,35 @@ test("secret scan warns on literal secret-like assignments and honours the allow
   const allowed = scan({ "fixture.ts": `const key = "${fakeAws}"; // adekit-allow-secret: documented test fixture\n` });
   assert.equal(allowed.code, 0, allowed.out);
 });
+
+// Achromatic oklch(L 0 0): relative luminance is L³ (oklab L is the cube root of luminance for greys).
+test("theme tokens for field edges and focus meet 3:1 contrast in light and dark (WCAG 1.4.11, 2.4.7)", () => {
+  for (const rel of ["../next-ts/theme.css", "../_web/theme.css"]) {
+    const css = read(rel);
+    for (const [label, block] of [["light", css.match(/:root\s*\{([\s\S]*?)\}/)?.[1]], ["dark", css.match(/\.dark\s*\{([\s\S]*?)\}/)?.[1]]]) {
+      const lum = (name) => {
+        const m = block.match(new RegExp(`--${name}:\\s*oklch\\(([\\d.]+) 0 0\\)`));
+        assert.ok(m, `${rel} ${label}: --${name} must be an opaque grey oklch(L 0 0)`);
+        return Number(m[1]) ** 3;
+      };
+      const bg = lum("background");
+      for (const token of ["input", "ring"]) {
+        const [hi, lo] = [Math.max(lum(token), bg), Math.min(lum(token), bg)];
+        const ratio = (hi + 0.05) / (lo + 0.05);
+        assert.ok(ratio >= 3, `${rel} ${label}: --${token} contrast ${ratio.toFixed(2)}:1 < 3:1`);
+      }
+    }
+    assert.ok(!/outline-ring\/\d+/.test(css), `${rel}: focus outline must not be made translucent`);
+  }
+});
+
+test("eslint in every stack ignores views/ (generated deliverables and reviewer scratch) and .ai/", () => {
+  const templates = join(BASE, "..");
+  const stacks = readdirSync(templates).filter((d) => existsSync(join(templates, d, "eslint.config.mjs")));
+  assert.ok(stacks.length >= 3, `expected the three code stacks, found ${stacks.join(", ")}`);
+  for (const stack of stacks) {
+    const config = readFileSync(join(templates, stack, "eslint.config.mjs"), "utf8");
+    const ignores = config.match(/globalIgnores\(\[([^\]]*)\]/)?.[1] ?? "";
+    for (const path of ['"views/**"', '".ai/**"']) assert.ok(ignores.includes(path), `${stack}: globalIgnores lacks ${path}`);
+  }
+});
