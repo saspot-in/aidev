@@ -2,7 +2,7 @@
 
 > Handoff note. Output of a long design conversation, written in the system's own plan format, so it doubles as the first worked example. Do not relitigate §2 or §3.
 
-**Status:** active (scaffolder and stacks shipped; see §11)
+**Status:** superseded by P-002 (2027-01-01)
 **Owner:** human + Claude Code
 **Created:** 2026-09-19
 

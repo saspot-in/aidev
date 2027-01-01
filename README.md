@@ -18,7 +18,7 @@ aidev generates a small context layer to fix that:
 - **rules** for naming, layout, SOLID and each framework, with lint enforcing the mechanical ones,
 - a **library registry**: when you add a dependency, the agent documents how it is used in your project.
 
-The design and reasoning are in [.ai/plans/active/P-001-aidev-bootstrap.md](.ai/plans/active/P-001-aidev-bootstrap.md).
+The original design is in [.ai/plans/done/P-001-aidev-bootstrap.md](.ai/plans/done/P-001-aidev-bootstrap.md). The project is being redesigned as an AI Development Environment initializer: see [.ai/plans/active/P-002-ade.md](.ai/plans/active/P-002-ade.md).
 
 ## How to use it
 
@@ -145,4 +145,4 @@ Early. Each stack has been scaffolded, installed and run through typecheck, lint
 - The sample projects have one `health` example feature and no end-to-end (Playwright) specs; there is no CI workflow yet.
 - The card and map are refreshed by the agent following `/sync`, not by a script, so they can drift on large projects.
 - It is not published to npm; use the `npx github:...` form.
-- No license file yet. Some bundled skills are third-party content: the `gsap-*` skills declare an MIT license in their frontmatter; the others do not declare one, so check their upstream terms before reusing them elsewhere.
+- License: MIT (see [LICENSE](LICENSE)). Bundled skills are MIT-licensed third-party content; their upstream sources are being recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

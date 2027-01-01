@@ -1,6 +1,7 @@
 {
   "name": "aidev",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Project scaffolder with an agent-friendly context layer (.ai/ map, module cards, plans, skills index)",
   "type": "module",
   "bin": { "aidev": "src/cli.mjs" },
