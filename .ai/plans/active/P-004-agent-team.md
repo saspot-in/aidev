@@ -90,8 +90,11 @@ Measures the cost levers of §2e. Fresh lead session (run 3 resumed one long ses
 - **Tag without its changelog**: devops tagged the gated commit, then wrote CHANGELOG.md and left it uncommitted. `/release` now commits the changelog, gates that commit, tags it with a clean tree.
 - The 5-hour usage limit stopped the build once more; `--resume` continued.
 
+## 2g. Shared UI helpers (branch `shared-ui`), 2027-01-02
+The bakery had a copied repeat-submit guard, five copies of the focus-ring classes and four labelled-field wrappers; the copies drifted (the order form used `disabled`, the cancel form had no repeat-submit guard). Moved to `components/pending-submit.ts`, `focus-ring.ts` and `form-field.tsx`; all forms now behave the same. Template: conventions rule 5 says promote on the second use in the same slice, never copy; the builder searches before writing a helper; the code-reviewer treats a copy as a major.
+
 ## 3. Open
 - **Cost**: run 4 halved the cost ($20 per CR of 12 items). Next levers if needed: fewer lead turns per slice (the lead's context is the largest), and a blocked tool call should not be retried by the lead itself.
 - CR-001 in the bakery stays open (owner questions on CAP-closed-days, CON-4 erase job).
-- Shared UI helpers (`ignoreWhilePending`, field wrappers) are copied per feature; the next slice should promote them to `components/`.
+- Bakery e2e: the order-form tests assume products already in `DATA_DIR`; with a fresh store 3 fail. Tests should seed their own data.
 - Cursor runs the roles in one context (no subagents assumed); reviews should use a fresh chat. The guard hook is Claude Code only.
