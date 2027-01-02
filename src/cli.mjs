@@ -2,11 +2,13 @@
 // adekit — scaffold a project with the agent context layer.
 //   adekit create [name] [--stack next-ts] [--skills a,b|all|none] [--yes] [--dir path] [--existing]
 //   adekit add-skill <name...>        (run inside a project)
+//   adekit upgrade [--dry-run] [--force]   (run inside a project: refresh the method files)
 //   adekit skills                     (list catalog)
 //   adekit check [spec|trace|conformance|doctor|all]   (run inside a project; P-003 §3)
 //   adekit doctor
 //   adekit views sow
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
@@ -161,6 +163,109 @@ function installSkills(targetDir, names) {
   spawnSync(process.execPath, [join("scripts", "build-skills-index.mjs"), "--quiet"], { cwd: targetDir, stdio: "inherit" });
 }
 
+// Renders the templates for a stack into a fresh staging dir (caller removes it).
+function render(stack, projectName, skills) {
+  const staging = mkdtempSync(join(tmpdir(), "adekit-"));
+  cpSync(join(TEMPLATES, "base"), staging, { recursive: true });
+  for (const overlay of STACKS[stack].overlays) cpSync(join(TEMPLATES, overlay), staging, { recursive: true });
+  for (const f of ["gitignore", "gitattributes"]) if (existsSync(join(staging, f))) renameSync(join(staging, f), join(staging, `.${f}`));
+  replaceTokens(staging, {
+    __PROJECT_NAME__: projectName,
+    __STACK_SUMMARY__: STACKS[stack].summary,
+    __STACK_SPEC_INDEX__: STACKS[stack].specIndex ?? "",
+    __STACK__: stack,
+    __MODULE_ROOTS__: JSON.stringify(STACKS[stack].moduleRoots),
+  });
+  wireMethod(staging);
+  installSkills(staging, skills);
+  return staging;
+}
+
+// Method files: owned by adekit and refreshed by `adekit upgrade`. Everything else (spec, code, theme,
+// configs, e2e pages, package.json) belongs to the project and is never touched by an upgrade.
+const METHOD = /^(AGENTS\.md|CLAUDE\.md|inbox\/README\.md|archive\/README\.md|\.claude\/settings\.json|\.ai\/(agents|commands|rules|templates|skills)\/.+|\.ai\/libs\/(README\.md|_TEMPLATE\.md|presets\/.+)|\.claude\/(agents|commands)\/.+|\.cursor\/.+|scripts\/[^/]+\.mjs)$/;
+const MANIFEST = join(".adekit", "manifest.json");
+const hash = (file) => createHash("sha256").update(readFileSync(file, "utf8").replace(/\r\n/g, "\n")).digest("hex").slice(0, 16);
+
+function listFiles(dir, base = dir, out = []) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, e.name);
+    if (e.isDirectory()) listFiles(full, base, out);
+    else out.push(relative(base, full).replaceAll("\\", "/"));
+  }
+  return out;
+}
+
+// Records the hash of every method file as adekit wrote it, so an upgrade can tell project edits from stale copies.
+function writeManifest(target, staging, keep = {}) {
+  const files = { ...keep };
+  for (const rel of listFiles(staging).filter((r) => METHOD.test(r))) files[rel] = hash(join(staging, rel));
+  const version = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
+  mkdirSync(join(target, ".adekit"), { recursive: true });
+  const sorted = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(join(target, MANIFEST), `${JSON.stringify({ adekit: version, files: sorted }, null, 2)}\n`);
+}
+
+function upgrade({ flags }) {
+  const root = process.cwd();
+  const configFile = join(root, "adekit.config.json");
+  if (!existsSync(join(root, "AGENTS.md")) || !existsSync(configFile)) throw new Error("run inside a project root (AGENTS.md and adekit.config.json not found)");
+  const stack = JSON.parse(readFileSync(configFile, "utf8")).stack ?? "none";
+  if (!STACKS[stack]) throw new Error(`unknown stack "${stack}" in adekit.config.json`);
+  const pkgFile = join(root, "package.json");
+  const projectName = existsSync(pkgFile) ? JSON.parse(readFileSync(pkgFile, "utf8")).name : slug(basename(root));
+  const skillsDir = join(root, ".ai", "skills");
+  const installed = existsSync(skillsDir) ? readdirSync(skillsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : [];
+  const known = new Set(catalog().map((s) => s.dir));
+  const skills = [...new Set([...CORE_SKILLS, ...installed.filter((s) => known.has(s))])];
+  const manifestFile = join(root, MANIFEST);
+  const old = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")).files ?? {} : null;
+  const dry = Boolean(flags["dry-run"]);
+  const result = { added: [], updated: [], conflicts: [], obsolete: [] };
+  const staging = render(stack, projectName, skills);
+  try {
+    const fresh = listFiles(staging).filter((r) => METHOD.test(r));
+    for (const rel of fresh) {
+      const src = join(staging, rel);
+      const dest = join(root, rel);
+      if (!existsSync(dest)) result.added.push(rel);
+      else if (hash(dest) === hash(src)) continue;
+      else if (flags.force || (old && old[rel] === hash(dest))) result.updated.push(rel);
+      else {
+        result.conflicts.push(rel);
+        if (!dry) cpSync(src, `${dest}.adekit-new`);
+        continue;
+      }
+      if (!dry) {
+        mkdirSync(dirname(dest), { recursive: true });
+        cpSync(src, dest);
+      }
+    }
+    for (const rel of Object.keys(old ?? {})) if (!fresh.includes(rel) && existsSync(join(root, rel))) result.obsolete.push(rel);
+    if (!dry) {
+      // Conflicted files keep the hash of what the project has, so the next upgrade still sees them as edited.
+      writeManifest(root, staging);
+      const m = JSON.parse(readFileSync(manifestFile, "utf8"));
+      for (const rel of result.conflicts) m.files[rel] = old?.[rel] ?? "edited";
+      writeFileSync(manifestFile, `${JSON.stringify(m, null, 2)}\n`);
+      spawnSync(process.execPath, [join("scripts", "build-skills-index.mjs"), "--quiet"], { cwd: root, stdio: "inherit" });
+    }
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+  const line = (label, list) => (list.length ? `\n  ${label} (${list.length}): ${list.join(", ")}` : "");
+  console.log(
+    `${dry ? "Dry run, nothing written" : "Upgraded method files"} (stack ${stack})` +
+      line("added", result.added) +
+      line("updated", result.updated) +
+      line(`edited by the project, new version saved as <file>.adekit-new`, result.conflicts) +
+      line("no longer shipped by adekit (left in place)", result.obsolete) +
+      (old || flags.force ? "" : "\n  no .adekit/manifest.json: every file that differs counts as edited; review, then rerun with --force to take adekit's version") +
+      (result.added.length + result.updated.length + result.conflicts.length ? "" : "\n  already up to date"),
+  );
+  return result;
+}
+
 async function create({ flags, pos }) {
   const interactive = !flags.yes && process.stdin.isTTY;
   if (interactive) p.intro("adekit create");
@@ -210,21 +315,9 @@ async function create({ flags, pos }) {
   }
 
   // Build in a staging dir, then merge into the target. Files already in the target are never overwritten.
-  const staging = mkdtempSync(join(tmpdir(), "adekit-"));
+  const staging = render(stack, slug(basename(name)), skills);
   const skipped = [];
   try {
-    cpSync(join(TEMPLATES, "base"), staging, { recursive: true });
-    for (const overlay of STACKS[stack].overlays) cpSync(join(TEMPLATES, overlay), staging, { recursive: true });
-    for (const f of ["gitignore", "gitattributes"]) if (existsSync(join(staging, f))) renameSync(join(staging, f), join(staging, `.${f}`));
-    replaceTokens(staging, {
-      __PROJECT_NAME__: slug(basename(name)),
-      __STACK_SUMMARY__: STACKS[stack].summary,
-      __STACK_SPEC_INDEX__: STACKS[stack].specIndex ?? "",
-      __STACK__: stack,
-      __MODULE_ROOTS__: JSON.stringify(STACKS[stack].moduleRoots),
-    });
-    wireMethod(staging);
-    installSkills(staging, skills);
     mkdirSync(target, { recursive: true });
     cpSync(staging, target, {
       recursive: true,
@@ -236,6 +329,7 @@ async function create({ flags, pos }) {
         return true;
       },
     });
+    writeManifest(target, staging);
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }
@@ -267,6 +361,7 @@ function listSkills() {
 const USAGE = `usage:
   adekit create [name] [--stack next-ts|react-ts-node|react-ts-python|none] [--skills a,b|all|none] [--yes]
   adekit add-skill <name...>
+  adekit upgrade [--dry-run] [--force]
   adekit skills
   adekit check [spec|trace|conformance|doctor|all]
   adekit doctor
@@ -277,6 +372,7 @@ const args = parseArgs(rest);
 try {
   if (cmd === "create") await create(args);
   else if (cmd === "add-skill") addSkill(args);
+  else if (cmd === "upgrade") upgrade(args);
   else if (cmd === "skills") listSkills();
   else if (cmd === "check" || cmd === "doctor") {
     const { runChecks } = await import("./engine/run.mjs");

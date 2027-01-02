@@ -81,6 +81,15 @@ npx github:saspot-in/aidev add-skill gsap-core       # inside a project
 
 Add a library the normal way (`npm install zustand`, `pip install httpx`). The agent follows `.ai/libs/README.md`: it checks that no other library already fills that role, reads the installed docs, writes `.ai/libs/<lib>.md` (from one of 14 presets or a template), wraps the library behind one adapter module, and registers it. `npm run check:libs` fails if a dependency has no rule.
 
+### 4. Upgrade the method files
+
+```bash
+npx adekit upgrade --dry-run    # inside a project: what would change
+npx adekit upgrade              # refresh agents, commands, rules, skills, guard scripts
+```
+
+`upgrade` re-renders the templates for the project's stack and replaces only method files the project has not edited (tracked in `.adekit/manifest.json`). A file the project changed stays as it is; adekit's new version lands next to it as `<file>.adekit-new` for you to merge. Spec, code, theme, configs, e2e pages and `package.json` are never touched. A project created before the manifest existed reports every differing file as edited: review them, then run `npx adekit upgrade --force`.
+
 ## Stacks
 
 | Stack | Shape | API contract |
