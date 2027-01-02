@@ -2,7 +2,7 @@
   "name": "adekit",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Project scaffolder with an agent-friendly context layer (.ai/ map, module cards, plans, skills index)",
+  "description": "Scaffolder for spec-driven development with an AI agent team: spec zones, change requests, agent roles with enforced scopes, and checks that prove the code matches the spec",
   "type": "module",
   "bin": { "adekit": "src/cli.mjs" },
   "files": ["src", "templates", "skills", "THIRD_PARTY_NOTICES.md"],
