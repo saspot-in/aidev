@@ -93,8 +93,10 @@ Measures the cost levers of §2e. Fresh lead session (run 3 resumed one long ses
 ## 2g. Shared UI helpers (branch `shared-ui`), 2027-01-02
 The bakery had a copied repeat-submit guard, five copies of the focus-ring classes and four labelled-field wrappers; the copies drifted (the order form used `disabled`, the cancel form had no repeat-submit guard). Moved to `components/pending-submit.ts`, `focus-ring.ts` and `form-field.tsx`; all forms now behave the same. Template: conventions rule 5 says promote on the second use in the same slice, never copy; the builder searches before writing a helper; the code-reviewer treats a copy as a major.
 
+## 2h. Fresh e2e data (branch `e2e-data`), 2027-01-02
+The bakery order-form e2e tests relied on products already in `DATA_DIR`; with a fresh store 3 of 22 failed, and `reuseExistingServer: true` let a run hit the developer's server and data. Template `playwright.config.ts` (next-ts, `_web`) now creates a temp `DATA_DIR` per run, seeded from `e2e/fixtures/data/`, and always starts its own server; the testing rule says a test seeds what it needs and never depends on other tests, run order or the developer's data. Bakery: fixtures plus a random per-run staff password in the config; 22/22 pass with no env set.
+
 ## 3. Open
 - **Cost**: run 4 halved the cost ($20 per CR of 12 items). Next levers if needed: fewer lead turns per slice (the lead's context is the largest), and a blocked tool call should not be retried by the lead itself.
 - CR-001 in the bakery stays open (owner questions on CAP-closed-days, CON-4 erase job).
-- Bakery e2e: the order-form tests assume products already in `DATA_DIR`; with a fresh store 3 fail. Tests should seed their own data.
 - Cursor runs the roles in one context (no subagents assumed); reviews should use a fresh chat. The guard hook is Claude Code only.
