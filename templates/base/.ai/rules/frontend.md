@@ -30,6 +30,7 @@ Applies to Next.js and Vite stacks. Styling rules are in `theming.md`; naming/la
 - Use Radix/shadcn primitives for dialogs, menus, tabs, popovers: they already handle focus and ARIA.
 - Focus after actions: a rejected submit moves focus to the first invalid field (or the error summary); a page that swaps in place (sign-in, sign-out, wizard step) focuses its `<h1 tabIndex={-1}>`; a successful in-place save keeps focus where it was and announces through a `role="status"` region. Plain page loads never move focus.
 - Pending buttons: `aria-disabled="true"` plus ignoring repeat submits, never `disabled` on the button that has focus (focus falls to `<body>`).
+- Form plumbing shared by every form (the repeat-submit guard, focus-ring classes, a labelled field with its error wiring) is the usual first thing to promote to `components/` (conventions rule 5). Before writing one, look there; every form then behaves the same.
 - A focused invalid field keeps a focus ring of at least 3:1: the invalid style (red border) must not replace or weaken the ring.
 - Repeated controls (a row of Save / Deactivate per item) sit in a `section` or `fieldset` named by the item, so each control's context is announced.
 - Motion respects `prefers-reduced-motion`.

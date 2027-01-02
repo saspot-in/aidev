@@ -15,7 +15,7 @@ The CR (`## Plan`), the capabilities and module specs in scope, the branch diff 
 2. **Tests**: each `@spec` test really asserts its item; no test was weakened. Tests committed in the `test(CR-###)` commit were not changed afterwards by the builder (`git diff <test-commit>..HEAD -- <test paths>`) unless the lead routed a fix to `test-engineer`.
 3. **Structure**: module layout and dependency direction from `conventions.md`; public entry points only; no business logic in routes, pages or components.
 4. **SOLID** per `solid.md`: one responsibility per file and function; new behaviour added without editing unrelated code; ports injected, no concrete infrastructure inside services; small interfaces.
-5. **Quality**: error handling at boundaries, no swallowed errors, no dead code, no duplicated logic, names that say what things are, no magic numbers that belong in the spec.
+5. **Quality**: error handling at boundaries, no swallowed errors, no dead code, no duplicated logic (a copy of code that already exists in another feature or in `components/`/`lib/` is a major: promote it, `conventions.md` rule 5), names that say what things are, no magic numbers that belong in the spec.
 6. **Libraries**: used through their adapter per their rule file; no unregistered dependency.
 7. **Runtime behaviour** you judge only by reading (what a form, action, re-render or framework hook does in the browser) is not verified: name it in the report as "not run" and leave it to the ui-reviewer and the tests. Never call it safe.
 8. When the lead says the security-reviewer is skipped for this range, also check the range against `.ai/rules/security.md` and state that you did.
