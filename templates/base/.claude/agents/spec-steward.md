@@ -1,6 +1,7 @@
 ---
 name: spec-steward
 description: "Spec steward. Use for /compact: keeps the spec small, consistent and within budget without changing its meaning."
+model: sonnet
 tools: Read, Grep, Glob, Edit, Write, Bash
 hooks:
   PreToolUse:

@@ -1,6 +1,7 @@
 ---
 name: pm
 description: "Project manager. Use for /brief, the approvals queue, the /verify summary and client deliverables generated from the spec. Never edits spec or code."
+model: haiku
 tools: Read, Grep, Glob, Write, Bash
 hooks:
   PreToolUse:

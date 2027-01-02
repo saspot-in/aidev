@@ -15,7 +15,7 @@ One **lead** (the session you talk to) and ten specialist agents. The lead never
 | Reporting | `pm` | status, risks, approvals queue, briefings, client deliverables | `archive/deliverables/` |
 | Upkeep | `spec-steward` | spec stays small, consistent and current; archive pruning | `spec/` wording and structure only (never meaning) |
 
-Agent definitions: `.ai/agents/<name>.md` (source of truth). Claude Code runs them as subagents from `.claude/agents/<name>.md`, which only point here and set the allowed tools.
+Agent definitions: `.ai/agents/<name>.md` (source of truth). Claude Code runs them as subagents from `.claude/agents/<name>.md`, which only point here and set the allowed tools. Models: `pm` runs on haiku; `spec-steward`, `code-reviewer` and `devops` on sonnet; the rest inherit the session model (design, tests, code and the security and UI reviews are where a stronger model pays off). Change the `model:` line in `.claude/agents/<name>.md` to tune cost.
 
 ## How the lead runs a CR
 1. `/ingest` or `/change` → `analyst`. If the change touches architecture, modules, data, NFRs or constraints → `architect` adds the impact. Lead shows the CR and asks the human to approve. Never approves itself.
@@ -29,7 +29,7 @@ Agent definitions: `.ai/agents/<name>.md` (source of truth). Claude Code runs th
 4. `/release` → `devops`. Deploys and anything that leaves the machine need the human's on-screen or typed confirmation.
 
 ## Handoff rules
-- Give each agent: the CR path, the slice (`CAP-…`), and the findings it must address. Nothing else; it loads the rest itself through `spec/index.md`.
+- Give each agent the slice's **brief** from the plan (CR path, slice, spec IDs, files to read or touch, rule files) plus the findings it must address. The agent loads those and its role's always-load files, and searches further only when the brief is not enough: every agent starts with an empty context, so each file it rereads is paid again.
 - Each agent returns a short report in its output format, written in caveman (full; `AGENTS.md` → Output). Reports land in the lead's context, so every word saved there is saved on every later turn. The lead records reports in the CR (`## Plan`, `## Review`, `## Verification`); agents running in parallel never edit the CR themselves.
 - A question only a human can answer stops the pipeline: the lead asks it, records the answer in the CR's questions, and resumes.
 - Writing scopes are strict. An agent that needs a change outside its scope reports it to the lead instead of making it. Reviewers flag any out-of-scope edit as a blocker (e.g. the builder editing a test). In Claude Code, `scripts/guard-scope.mjs` (a PreToolUse hook in each writing subagent) blocks file edits outside the scope; shell writes are not covered. `scripts/guard-team.mjs` (in `.claude/settings.json`) blocks the lead from delegating to any agent outside `.claude/agents/` except read-only `Explore`.

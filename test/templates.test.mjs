@@ -214,6 +214,14 @@ test("every writing subagent runs the scope guard on Edit and Write", () => {
   }
 });
 
+test("subagent models are valid aliases; writing and security roles inherit the session model", () => {
+  for (const name of agents) {
+    const m = read(join(".claude", "agents", `${name}.md`)).match(/^model:\s*(\S+)/m)?.[1];
+    if (m) assert.match(m, /^(haiku|sonnet|opus|inherit)$/, `${name}: model ${m}`);
+    if (["analyst", "architect", "test-engineer", "builder", "security-reviewer"].includes(name)) assert.ok(!m || m === "inherit", `${name} must inherit`);
+  }
+});
+
 test("team guard: the lead delegates only to project agents (or read-only Explore)", () => {
   const hooks = JSON.parse(read(join(".claude", "settings.json"))).hooks.PreToolUse ?? [];
   assert.ok(hooks.some((h) => /Agent/.test(h.matcher) && /Task/.test(h.matcher) && h.hooks.some((x) => x.command === "node scripts/guard-team.mjs")), "settings.json lacks the guard-team hook");
