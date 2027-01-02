@@ -66,11 +66,15 @@ Headless Claude Code (`claude -p --resume`, acceptEdits, git/npm allowlist) on t
   - The inbox file was never archived, so doctor failed for the whole build. The `/ingest` lead now checks the move.
   - The changelog claimed unimplemented work (closed days) from the still-open CR-001. It now claims only implemented work from closed CRs.
   - A `CON-5` placeholder in an HTML comment (invisible to check) became a duplicate CON-5, and devops tagged that commit without rerunning the gates. Tags go only on a gated commit; new IDs take the next free number.
-- **Still open from this run**: the lead made the CON-13 fix itself instead of through the analyst (the lead has no write guard); the router budget is at 1936/2000 in the bakery after two CRs.
+
+## 2e. Follow-ups to run 3 (branch `cost-1`), 2027-01-02
+- **Cost levers**: slices are whole behaviours, not layers (a CR with up to about 8 criteria and rows is one or two slices); the plan carries a brief per slice that the lead hands to every agent; the builder runs typecheck and the slice's tests while working and the full gates once; `pm` on haiku, `spec-steward`, `code-reviewer` and `devops` on sonnet, the rest inherit (verified: pm ran on haiku 4.5). Saving not yet measured on a full run.
+- **Lead guard**: `guard-scope.mjs --lead` in `.claude/settings.json`; calls without `agent_type` are the lead's and may write only `changes/`. Verified in headless Claude Code. `ADEKIT_LEAD_GUARD=off` for a human who wants direct edits.
+- **Router budget**: `adekit check` warns on index lines over 140 chars; AGENTS.md 1407 → 1311 adjusted tokens. Bakery 1936 → 1774.
+- **Harness note**: a `claude -p` started from inside another Claude Code session inherits its `CLAUDE_CODE_*` variables; one subagent wrote into the parent's workspace. Strip them (`env -u`) for headless runs.
 
 ## 3. Open
-- **Cost**: run 3 spent ~$33 on a 6-slice build. Try: fewer, larger slices for small CRs; a context pack per subagent (spec items, rules, files) instead of full rereads; fast gates per slice (typecheck + touched tests) and the full set at `/verify`; pin cheaper models for read-only reviewers (subagents inherit the session model; none is pinned).
-- **`adekit upgrade`**: existing projects get method fixes only by hand-copying files; a command that syncs method files and leaves project-owned ones alone.
+- **Cost**: measure the cost levers on the next live run (run 3 build: $34.5 for 6 slices).
 - CR-001 in the bakery stays open (owner questions on CAP-closed-days, CON-4 erase job).
 - Shared UI helpers (`ignoreWhilePending`, field wrappers) are copied per feature; the next slice should promote them to `components/`.
 - Review tiers: run 3 still ran all three reviewers in round 1 of most slices; only later rounds were trimmed. Check the lead applies the round-1 tier rule.
