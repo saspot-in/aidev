@@ -13,7 +13,7 @@ const DEFAULT_CONFIG = {
 };
 
 // Every ID the method knows. CR/SRC point into changes/ and archive/ and are not spec items.
-export const ID_SOURCE = String.raw`(?:CAP-[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:AC|R)\d+)?|NFR-\d+|CON-\d+|MOD-[a-z0-9]+(?:-[a-z0-9]+)*|ENT-[A-Za-z][A-Za-z0-9]*|CR-\d{3,}|SRC-\d{3,})`;
+export const ID_SOURCE = String.raw`(?:CAP-[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:AC|R)\d+[a-z]?)?|NFR-\d+|CON-\d+|MOD-[a-z0-9]+(?:-[a-z0-9]+)*|ENT-[A-Za-z][A-Za-z0-9]*|CR-\d{3,}|SRC-\d{3,})`;
 const ID_RE = () => new RegExp(String.raw`(?<![A-Za-z0-9_-])${ID_SOURCE}(?![A-Za-z0-9_-])`, "g");
 const LIST_DEF_RE = new RegExp(String.raw`^\s*[-*]\s+\*\*(${ID_SOURCE})\*\*`);
 const TABLE_DEF_RE = new RegExp(String.raw`^\|\s*(${ID_SOURCE})\s*\|`);
@@ -119,5 +119,5 @@ export function readSpec(root) {
 }
 
 // Items that must be verified by tagged tests: acceptance criteria and decision-table rows.
-export const isVerifiable = (id) => /^CAP-.+\.(AC|R)\d+$/.test(id);
-export const capabilityOf = (id) => id.replace(/\.(AC|R)\d+$/, "");
+export const isVerifiable = (id) => /^CAP-.+\.(AC|R)\d+[a-z]?$/.test(id);
+export const capabilityOf = (id) => id.replace(/\.(AC|R)\d+[a-z]?$/, "");

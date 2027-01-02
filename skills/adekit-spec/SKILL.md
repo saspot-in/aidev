@@ -40,7 +40,7 @@ An item is **defined** when its ID is the first thing in a list item in bold (`-
 | `CON-<n>` | the file it constrains most | `- **CON-4** All payments go through MOD-payments (why: CR-012)` |
 | `ENT-<Name>` | data.md | `- **ENT-Order** id, items, pickupDate, status; owned by MOD-orders` |
 
-Numbers are never reused: after deleting `CAP-x.AC2`, the next one is still AC3 or higher.
+Numbers are never reused: after deleting `CAP-x.AC2`, the next one is still AC3 or higher. To split an existing row or criterion without renumbering, add one lowercase letter: `CAP-x.R8a`, `CAP-x.R8b`.
 
 ## Acceptance criteria
 `Given <context>, when <action>, then <observable result>.` One behaviour per criterion. The "then" is something a test can assert: a state, a message, a status code, an event. Cover the failure paths (invalid input, not allowed, limit reached) as their own criteria.

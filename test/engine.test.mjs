@@ -72,6 +72,7 @@ const cases = [
   ["AC defined outside its capability", { "spec/quality.md": "---\nkind: quality\nstatus: approved\n---\n# Q\n- **NFR-1** a\n- **CAP-preorders.AC9** stray\n" }, /must be defined in spec\/capabilities\/preorders\.md/],
   ["bad mermaid", { "spec/capabilities/preorders.md": FIXTURE["spec/capabilities/preorders.md"].replace("flowchart LR", "A --> B") }, /mermaid block must start with a diagram type/],
   ["untagged acceptance criterion", { "src/features/orders/tests/orders.test.ts": 'it("x @spec CAP-preorders.AC1 CAP-preorders.R1 CAP-preorders.R2", () => {});' }, /CAP-preorders\.AC2 has no test tagged/],
+  ["split rule row (R2a) is an item that needs its own test", { "spec/capabilities/preorders.md": FIXTURE["spec/capabilities/preorders.md"].replace("| CAP-preorders.R2 | 6+ | 10% |", "| CAP-preorders.R2 | 6+ | 10% |\n| CAP-preorders.R2a | 6+ | 12% |") }, /CAP-preorders\.R2a has no test tagged/],
   ["tag to unknown item", { "src/features/catalog/catalog.test.ts": "// @spec CAP-preorders.AC7" }, /@spec CAP-preorders\.AC7 does not exist/],
   ["undeclared module dependency", { "src/features/catalog/index.ts": 'import { order } from "../orders";\nexport const items = [];\n' }, /MOD-catalog imports MOD-orders/],
   ["code module without spec", { "src/features/payments/index.ts": "export {};\n" }, /code module "payments" has no spec/],
