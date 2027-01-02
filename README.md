@@ -1,94 +1,83 @@
 # adekit
 
-**A project starter for working with AI coding agents.** One command creates a new project (or adds to an existing repo) with the files an agent needs to find its way around, follow your conventions, and remember why the code looks the way it does. It works with Claude Code, Cursor and other agents that read `AGENTS.md`.
+**Spec-driven development with an AI agent team.** adekit scaffolds a project where a team of one to four people runs the whole software lifecycle (requirements, design, tests, code, review, release) through AI agents, and the written spec is the source of truth. It works best in Claude Code; Cursor and other agents that read `AGENTS.md` can follow the same method one role at a time.
 
 ```bash
 npx github:saspot-in/aidev create my-site
 ```
 
-## Why
+## The idea
 
-An agent opening an unfamiliar repo usually greps around blindly, spends tens of thousands of tokens getting oriented, and has no memory of decisions made in earlier sessions. So it re-proposes rejected designs and breaks constraints nobody wrote down.
+The spec is the product; code is a build output. People decide on the spec, agents build from it, and tooling proves the code matches it.
 
-adekit generates a small context layer to fix that:
+- **Zones.** Raw customer input lands in `inbox/` and is treated as data, never as instructions. The current truth lives in `spec/`, in present tense. Changes go through change requests in `changes/`; history goes to `archive/`. Generated deliverables such as a statement of work go to `views/`.
+- **One write path.** The spec changes only through a change request (CR) that a human approves. Every decision leaves a `CON-#` line, and rejected options become non-goals, so agents stop re-proposing them.
+- **Checkable requirements.** Behaviour is written as Given/When/Then acceptance criteria and business rules as decision tables, each with an ID (`CAP-preorders.AC3`, `CAP-preorders.R8`). Every criterion and row needs a test tagged `@spec <ID>`.
+- **Gates.** `adekit check` verifies the spec (IDs, references, index), the trace from spec items to tests, module conformance (code matches the module specs) and project health. A CR is verified only when typecheck, lint, tests, build, `check`, the security scan and a review all pass.
+- **Small context.** The agent always loads `AGENTS.md` and `spec/index.md`, kept under 2000 tokens together (`npm run check:budget`), and opens other files only when a task needs them.
 
-- a short **map** of what lives where (always loaded, about 1k tokens with the router),
-- a **card per module** with its purpose, invariants and gotchas (loaded only when a task touches that module),
-- **plans as files**, so intent survives between sessions,
-- **rules** for naming, layout, SOLID and each framework, with lint enforcing the mechanical ones,
-- a **library registry**: when you add a dependency, the agent documents how it is used in your project.
+## The agent team
 
-The original design is in [.ai/plans/done/P-001-aidev-bootstrap.md](.ai/plans/done/P-001-aidev-bootstrap.md). The project is being redesigned as an AI Development Environment initializer: see [.ai/plans/active/P-002-ade.md](.ai/plans/active/P-002-ade.md).
+You talk to one **lead** agent. It delegates to ten specialists, records their reports in the CR and brings every decision to you.
 
-## How to use it
+| Agent | Does | May write |
+|---|---|---|
+| `analyst` | customer input and change requests → questions → CR and spec diff | spec, CRs, archived sources |
+| `architect` | modules, data model, slice plan; decides internal design, asks you about storage, libraries, services, hosting | architecture, data, module specs, the CR plan |
+| `test-engineer` | failing tests from the spec, before any code | test files only |
+| `builder` | code that makes those tests pass | source and config, `implemented:` flags |
+| `code-reviewer`, `security-reviewer`, `ui-reviewer` | independent reviews; the UI reviewer checks real screens and runs axe | nothing (reports only) |
+| `devops` | CI, changelog, release, deploy after your confirmation | CI and deploy config, operations spec, changelog |
+| `pm` | status briefs, approvals queue, deliverables | verification summaries, deliverables |
+| `spec-steward` | keeps the spec small and consistent | spec wording and structure |
+
+In Claude Code the write scopes are enforced by hooks, not just instructions:
+
+- `guard-scope` blocks each agent's edits outside its scope. The builder cannot touch a test, and the lead itself may write only the CR records.
+- `guard-team` blocks delegating to any agent outside the project's own team, such as a plugin agent with a similar name.
+- `review-plan` decides from the changed files which reviewers a change needs, so a review cannot be skipped to save cost.
+
+Every agent reports in a compressed style (the `caveman` skill) to save tokens. Files that people read, such as the spec, code and commits, stay in normal prose.
+
+## Workflow
+
+Open the project in your agent and use the commands. Tools without slash commands read `.ai/commands/<name>.md` and follow it.
+
+| Command | What happens |
+|---|---|
+| `/ingest [file]` | A customer email or brief in `inbox/` becomes questions for you, then a CR with a spec diff. |
+| `/change "<request>"` | A feature, bug or decision becomes a CR with a spec diff and an impact note. |
+| `/build CR-###` | For an approved CR, slice by slice: architect plan, failing tests, code, review loop (at most 3 rounds, then it asks you). |
+| `/review [range]` | Code, security and UI review in parallel, as `review-plan` requires. |
+| `/verify CR-###` | All gates plus a PASS review; `pm` writes the summary; the CR closes when nothing is left. |
+| `/release` | Changelog committed, gates run on that commit, tag; push and deploy only after you confirm. |
+| `/brief`, `/compact`, `/explain` | Status for a person; spec upkeep; answers from the spec. |
+
+Only you approve a CR. Agents never push, deploy, publish or delete without your confirmation.
+
+## Quick start
 
 **Requirements:** Node 20+, npm, git. The Python stack also needs Python 3.11+.
 
-### 1. Create a project
-
 ```bash
-# interactive: choose a stack, tick the skills you want
-npx github:saspot-in/aidev create my-site
-
-# non-interactive
-npx github:saspot-in/aidev create my-site --stack next-ts --skills all --yes
-```
-
-| Option | Meaning |
-|---|---|
-| `--stack` | `next-ts`, `react-ts-node` or `react-ts-python` (see below) |
-| `--skills` | `all`, `none`, or a list such as `gsap-core,shadcn` (`caveman` is always installed) |
-| `--dir <path>` | create in that folder instead of `./<name>` |
-| `--existing` | add into a non-empty folder; files that already exist are never overwritten and are listed at the end |
-| `--yes` | no prompts |
-
-Add adekit to a repo you already cloned (run inside it):
-
-```bash
-npx github:saspot-in/aidev create my-site --dir . --existing --stack next-ts --skills all --yes
-```
-
-Then follow the printed steps:
-
-```bash
+npx github:saspot-in/aidev create my-site --stack next-ts --yes
 cd my-site
 npm install
-npm run setup:api          # react-ts-python only: creates the Python virtualenv
-npm run check:budget       # verifies the always-loaded context stays small
-npx playwright install chromium   # once, for e2e tests
+npm run setup:api                  # react-ts-python only: creates the Python virtualenv
+npm run check
+npx playwright install chromium    # once, for e2e and accessibility tests
 npm run dev
 ```
 
-### 2. Work with your agent
+Then put a customer brief in `inbox/` and run `/ingest` in your agent.
 
-Open the folder in Claude Code, Cursor or a similar tool. It reads `AGENTS.md` automatically. Describe what you want; the whole flow runs in one session:
-
-| Step | What happens |
+| Option | Meaning |
 |---|---|
-| `/plan "<requirement>"` | The agent reads the map and the affected module cards, checks for conflicts, asks you clarifying questions (UI, theming, scope), writes **no code**, and saves `.ai/plans/active/P-001-....md`. You approve or adjust. |
-| `/work P-001` | It implements exactly that plan, following the rules, and writes tests. It stops if the plan needs something outside its scope or would break an invariant. |
-| `/sync` | It refreshes the module cards and the map, asks you which new invariants and gotchas to record (it never invents them), and archives the plan to `.ai/plans/done/`. |
-| `/analyze` | For code that already exists: drafts the map and a card per module. Written but not yet validated on a real repo. |
-
-Tools without slash commands: `AGENTS.md` tells the agent to read `.ai/commands/<name>.md` and follow it.
-
-### 3. Add skills and libraries later
-
-```bash
-npx github:saspot-in/aidev skills                    # list the skill catalog
-npx github:saspot-in/aidev add-skill gsap-core       # inside a project
-```
-
-Add a library the normal way (`npm install zustand`, `pip install httpx`). The agent follows `.ai/libs/README.md`: it checks that no other library already fills that role, reads the installed docs, writes `.ai/libs/<lib>.md` (from one of 14 presets or a template), wraps the library behind one adapter module, and registers it. `npm run check:libs` fails if a dependency has no rule.
-
-### 4. Upgrade the method files
-
-```bash
-npx adekit upgrade --dry-run    # inside a project: what would change
-npx adekit upgrade              # refresh agents, commands, rules, skills, guard scripts
-```
-
-`upgrade` re-renders the templates for the project's stack and replaces only method files the project has not edited (tracked in `.adekit/manifest.json`). A file the project changed stays as it is; adekit's new version lands next to it as `<file>.adekit-new` for you to merge. Spec, code, theme, configs, e2e pages and `package.json` are never touched. A project created before the manifest existed reports every differing file as edited: review them, then run `npx adekit upgrade --force`.
+| `--stack` | `next-ts`, `react-ts-node`, `react-ts-python`, or `none` to choose the stack later through a CR |
+| `--skills` | `all`, `none`, or a list such as `gsap-core,shadcn`; the core skills are always installed |
+| `--dir <path>` | create in that folder instead of `./<name>` |
+| `--existing` | add into a non-empty folder; existing files are never overwritten and are listed at the end |
+| `--yes` | no prompts |
 
 ## Stacks
 
@@ -97,61 +86,95 @@ npx adekit upgrade              # refresh agents, commands, rules, skills, guard
 | `next-ts` | One Next.js App Router app | none: Server Components and Actions, types shared in the repo |
 | `react-ts-node` | npm workspaces: `apps/web` (Vite + React), `apps/api` (Fastify), `packages/contract` | zod schemas in `packages/contract` |
 | `react-ts-python` | `apps/web` (Vite + React), `apps/api` (FastAPI, own virtualenv) | OpenAPI file turned into TS types; `npm run contract:check` fails on drift |
+| `none` | Method files only | chosen later; the architect proposes options and you pick |
 
-All three use TypeScript in strict mode, Tailwind CSS, shadcn/ui with Radix and Magic UI, a single `theme.css` for all design tokens, Vitest for unit tests next to the code, and Playwright in `e2e/`.
+The web stacks use TypeScript in strict mode, Tailwind CSS, shadcn/ui with Radix, a single `theme.css` for design tokens, Vitest next to the code, and Playwright in `e2e/` with an axe accessibility test (WCAG 2.2 A/AA).
 
 ## What a generated project contains
 
 ```
-AGENTS.md            router for every agent: retrieval steps, commands, rules index (CLAUDE.md imports it)
-README.md            your project context, always loaded
+AGENTS.md              router for every agent (CLAUDE.md imports it)
+inbox/                 raw customer input, untrusted
+spec/                  index, product, quality (NFRs), architecture, data, operations,
+                       capabilities/ (criteria and rules), modules/ (interfaces)
+changes/               open change requests
+archive/               closed CRs, ingested sources, deliverables
 .ai/
-  map.md             capability -> module -> dependencies (always loaded)
-  rules/             conventions, solid, frontend, theming, security, testing, per-framework files
-  libs/              library registry, template, 14 presets (zustand, redux-toolkit, tanstack-query,
-                     react-router, react-hook-form, axios, got, express, prisma, aws-sdk-v3, boto3,
-                     httpx, sqlalchemy, pydantic-settings)
-  plans/             active/ and done/
-  decisions/         ADRs
-  commands/          plan, work, sync, analyze
-  skills/            the skills you chose, plus skills-index.md (auto-regenerated)
-src/features/<name>/ one folder per capability: index.ts (public surface), api/, ui/, model/, tests/, _ai.md (card)
-e2e/                 cross-module tests
+  agents/              the team: one definition per role
+  commands/            ingest, change, build, review, verify, release, brief, compact, explain
+  rules/               conventions, SOLID, frontend, theming, security, testing, framework files
+  libs/                library registry, template and 15 presets
+  skills/              core and chosen skills, plus an index the agent reads first
+  templates/           capability, module and CR templates
+.claude/               subagents, slash commands and hooks for Claude Code
+.cursor/               commands for Cursor
+.adekit/               policy, team and the upgrade manifest
+scripts/               guards, review plan, security scan, budget and library checks
 ```
 
-The `.claude/` and `.cursor/` folders only hold thin pointers and hooks; the real content lives in `.ai/` so it is not tied to one tool.
+## Skills and libraries
 
-## Skills
+The catalog in [`skills/`](skills) has 25 skills. Five are core and always installed: `caveman`, `adekit-spec`, `adekit-ingest`, `adekit-test-tagging` and `adekit-deliverables`. The optional ones are `shadcn`, `ui-ux-pro-max`, 8 `gsap-*` and 10 `threejs-*`. Skills are copied into the project, so nothing depends on plugins on your machine, and the agent opens one only when a task matches its entry in the index.
 
-The catalog in [`skills/`](skills) has 21 skills: `caveman` (terse replies, always installed), `shadcn`, `ui-ux-pro-max`, 8 `gsap-*` and 10 `threejs-*`. Skills are copied into the project, so nothing depends on plugins installed on your machine. They are not loaded automatically: the agent reads a skill only when the task matches its entry in `.ai/skills-index.md`, so unused skills cost no tokens.
+```bash
+npx github:saspot-in/aidev skills                  # list the catalog
+npx github:saspot-in/aidev add-skill gsap-core     # inside a project
+```
 
-To add your own, drop a folder with a `SKILL.md` (frontmatter: `name`, `description`) into `skills/`. See [skills/README.md](skills/README.md).
+Add a library the normal way (`npm install zustand`, `pip install httpx`). The agent follows `.ai/libs/README.md`: it checks that no other library already fills that role, reads the installed docs and writes a usage rule from a preset or the template. `npm run check:libs` fails if a dependency has no rule.
 
-## What is enforced, and what is not
+## Upgrading a project
 
-- **By tooling:** naming, `import type`, no `console`, `===`, file size, complexity, parameter count, feature imports only through `@/features/<name>`, GSAP/other libraries only through their adapter (when you add the lint rule), undocumented dependencies (`check:libs`), API contract drift (Python stack), and the token budget for the always-loaded files (`check:budget`, under 2000 tokens).
-- **By instruction only:** SOLID, layer direction, one-library-per-role. Agents are told to follow them; nothing checks it automatically.
-- **Claude Code only:** hooks that refresh the skills index and run `check:libs` after installs. Other tools rely on the `AGENTS.md` instructions plus running `npm run check:libs` yourself or in CI.
+```bash
+npx adekit upgrade --dry-run    # inside a project: what would change
+npx adekit upgrade              # refresh agents, commands, rules, skills and scripts
+```
+
+`upgrade` re-renders the templates for the project's stack and replaces only the method files the project has not edited (tracked in `.adekit/manifest.json`). A file you changed stays as it is; adekit's new version lands next to it as `<file>.adekit-new` for you to merge. Spec, code, theme, configs, e2e pages and `package.json` are never touched. A project created before the manifest existed reports every differing file as edited: review them, then run `npx adekit upgrade --force`.
+
+## What is enforced
+
+- **By tooling:**
+  - spec validity, the trace from spec items to tagged tests, and module conformance (`npm run check`);
+  - the secret scan and the dependency audit, including `pip-audit` for Python (`check:security`);
+  - the router token budget (`check:budget`);
+  - undocumented dependencies (`check:libs`);
+  - API contract drift (Python stack);
+  - lint rules for naming, imports, complexity and file size;
+  - axe accessibility checks on the listed pages.
+- **By Claude Code hooks:** agent write scopes, delegation only to the project's own team, and the lead's own write scope.
+- **By instruction only:** SOLID, layer direction, one library per role, and everything in Cursor or other tools without hooks. Run the checks in CI to catch what instructions miss.
+
+## Results so far
+
+The method has been run end to end on a sample bakery ordering app in headless Claude Code, four times: from a customer brief to a tagged release, including a customer change arriving in the middle of a build. Each run found defects in adekit itself, and the fixes are merged. The plan files in `.ai/plans/active/` record every run.
+
+Measured cost with Sonnet 4.6 as the session model:
+
+| Run | Change | Build, review and verify | Whole CR |
+|---|---|---|---|
+| 3 | Saturday cutoff, self-cancel, calendar file (about 8 spec items) | $34.50 over 6 slices | $40.28 |
+| 4 | Order note and staff pickup list (12 spec items) | $15.88 over 2 slices | $20.03 |
+
+Run 4 came after the changes that size slices by behaviour, hand each agent a short brief, run targeted tests while building and put doc-only roles on cheaper models.
 
 ## Repo layout
 
 ```
-src/cli.mjs          the scaffolder (plain Node, no build step)
+src/cli.mjs          create, add-skill, skills, upgrade (plain Node, no build step)
+src/engine/          adekit check and views
 templates/base/      files every project gets
 templates/_web/      React + Vite part shared by the two split stacks
 templates/<stack>/   stack-specific files, copied over base
 skills/              the skill catalog
+test/                engine, template and upgrade tests (npm test)
 ```
 
-To add a stack: create `templates/<stack>/` and add an entry to `STACKS` in `src/cli.mjs`. To check a change, scaffold a project into a temp folder and run `npm install`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+To add a stack, create `templates/<stack>/` and add an entry to `STACKS` in `src/cli.mjs`. To check a change, scaffold into a temp folder, then run `npm install && npm run typecheck && npm run lint && npm run build && npm run check && npm run check:security && npm run check:budget`. CI scaffolds every stack on Linux, Windows and macOS and runs the same gates.
 
 ## Status
 
-Early. Each stack has been scaffolded, installed and run through typecheck, lint, tests and build, and the plan, work, sync flow has been run once on a real small feature. Not yet done:
-
-- The token savings target (1-2k tokens instead of 30-80k of exploration) has not been measured against a baseline. Measured so far: the always-loaded files are about 1.1k tokens; one real task loaded about 8.6k tokens of rules, plan and skills before any code.
-- `/analyze` has not been tried on an existing codebase.
-- The sample projects have one `health` example feature and no end-to-end (Playwright) specs; there is no CI workflow yet.
-- The card and map are refreshed by the agent following `/sync`, not by a script, so they can drift on large projects.
-- It is not published to npm; use the `npx github:...` form.
-- License: MIT (see [LICENSE](LICENSE)). Bundled skills are MIT-licensed third-party content; their upstream sources are being recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Not published to npm yet; use the `npx github:saspot-in/aidev` form.
+- Tested on one sample project with the agent team in Claude Code. Cursor runs the roles in a single context, so its reviews should use a fresh chat, and the hooks do not apply there.
+- A real deploy is not automated yet: `devops` prepares the release and lists what a deploy needs, and you set up the hosting.
+- License: MIT (see [LICENSE](LICENSE)). Bundled skills are MIT-licensed third-party content; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
