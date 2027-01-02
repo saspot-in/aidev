@@ -53,8 +53,25 @@ Follow-ups from the runs, verified on fresh next-ts, react-ts-node and react-ts-
 - **Gates**: `check:security` runs `pip-audit` in the API venv for the python stack (any finding fails); `e2e/a11y.spec.ts` runs axe (WCAG 2.2 A/AA, serious and critical fail) and the ui-reviewer runs it first.
 - **Write scopes enforced by tools**: `scripts/guard-scope.mjs` is a PreToolUse hook in the frontmatter of the 7 writing subagents; it blocks Edit/Write outside the agent's scope (the builder may touch spec files only on `implemented:` lines). Bash writes are not covered; reviewers still flag out-of-scope edits.
 
+## 2d. Live run 3 (bakery, CR-002 mid-build change + release), 2027-01-02
+Headless Claude Code (`claude -p --resume`, acceptEdits, git/npm allowlist) on the bakery after syncing the method files by hand (no `adekit upgrade` yet). Maria's email (inbox) asks for a Friday 14:00 cutoff for Saturday pickups, self-cancel with pickup code and email, and a vague reminder; it changes the verified CAP-preorders.
+- **Flow**: `/ingest` → 17 questions (2 duplicates) → answers → CR-002 with R8 split, AC11–AC15, `cancelledAt`, bake-list filter; reminder email became a non-goal. `/build` cut 6 slices (S1 cutoff, S2 cancelledAt and store port, S3 cancel service and rate limit, S4 /cancel page, S5 .ics, S6 bake-list filter), each tests → code → review; S3 and S4 took 3 rounds, S5 2. Then `/verify` (all gates PASS), close, merge to local main, `/release` with devops: CHANGELOG.md and a local tag v0.1.0, no push.
+- **Reviews found real bugs**: CRLF injection in the .ics output (security), missing security headers and `X-Content-Type-Options`, pending-button and theme-token a11y (UI). `/cancel` was added to the axe page list by the test-engineer.
+- **Guards in a real session**: in headless Claude Code, guard-scope blocked out-of-scope edits (test-engineer on source, builder on spec text) and allowed the builder's `implemented:` flag. The lead still delegated 4 small fixes to the plugin agent `caveman:cavecrew-builder` (no project rules, no guard) despite the exact-name rule; guard-team now blocks that, and the release session used only project agents.
+- **Cost and time**: $39.3 and about 3 h of agent time (ingest $1.3, build $34.5 over 168 min, verify and release $4.5 over 9 min). Drivers: every subagent starts cold and rereads rules and spec; all reviewers in round 1 of every slice; full gates after every step; 6 thin slices for a small CR. One call hit the 5-hour usage limit mid-review; `--resume` continued it.
+- **Defects found** (fixed on `live-run-3-fixes`):
+  - 6 of 10 subagents never loaded: unquoted YAML descriptions containing `: `; Claude Code skipped them silently and the lead fell back to a plugin agent. Descriptions quoted, frontmatter test added, exact-name rule in AGENTS.md.
+  - The lead asked the owner a design question (where the deadline check lives). The architect now decides internal design with a one-line reason.
+  - `adekit check` rejected split IDs (`CAP-preorders.R8a`), so agents renamed spec rows to suit the tool. IDs take one lowercase suffix letter.
+  - The inbox file was never archived, so doctor failed for the whole build. The `/ingest` lead now checks the move.
+  - The changelog claimed unimplemented work (closed days) from the still-open CR-001. It now claims only implemented work from closed CRs.
+  - A `CON-5` placeholder in an HTML comment (invisible to check) became a duplicate CON-5, and devops tagged that commit without rerunning the gates. Tags go only on a gated commit; new IDs take the next free number.
+- **Still open from this run**: the lead made the CON-13 fix itself instead of through the analyst (the lead has no write guard); the router budget is at 1936/2000 in the bakery after two CRs.
+
 ## 3. Open
-- **Next live run**: `/ingest` a customer change mid-slice (a CR that changes a verified capability), and `/release` with devops. Check in it that the guard hook fires in a real Claude Code session (unit-tested only) and that the axe test passes on the bakery pages.
+- **Cost**: run 3 spent ~$33 on a 6-slice build. Try: fewer, larger slices for small CRs; a context pack per subagent (spec items, rules, files) instead of full rereads; fast gates per slice (typecheck + touched tests) and the full set at `/verify`; pin cheaper models for read-only reviewers (subagents inherit the session model; none is pinned).
+- **`adekit upgrade`**: existing projects get method fixes only by hand-copying files; a command that syncs method files and leaves project-owned ones alone.
+- CR-001 in the bakery stays open (owner questions on CAP-closed-days, CON-4 erase job).
 - Shared UI helpers (`ignoreWhilePending`, field wrappers) are copied per feature; the next slice should promote them to `components/`.
-- Cost control: round 1 on small slices now skips unneeded reviewers; measure the saving in the next run.
+- Review tiers: run 3 still ran all three reviewers in round 1 of most slices; only later rounds were trimmed. Check the lead applies the round-1 tier rule.
 - Cursor runs the roles in one context (no subagents assumed); reviews should use a fresh chat. The guard hook is Claude Code only.

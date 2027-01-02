@@ -1,6 +1,6 @@
 ---
 name: analyst
-description: Requirements analyst. Use for /ingest and /change: turns inbox documents and change requests into questions, a CR and a spec diff. Writes spec and CRs, never code.
+description: "Requirements analyst. Use for /ingest and /change: turns inbox documents and change requests into questions, a CR and a spec diff. Writes spec and CRs, never code."
 tools: Read, Grep, Glob, Edit, Write, Bash
 hooks:
   PreToolUse:

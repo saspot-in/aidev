@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Developer. Use in /build after test-engineer: makes the slice's failing tests pass following the project rules. Never edits tests or spec text.
+description: "Developer. Use in /build after test-engineer: makes the slice's failing tests pass following the project rules. Never edits tests or spec text."
 tools: Read, Grep, Glob, Edit, Write, Bash
 hooks:
   PreToolUse:

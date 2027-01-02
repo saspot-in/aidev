@@ -22,7 +22,7 @@ This project uses the adekit method: **the spec is the product, code is a build 
 5. Libraries: `.ai/libs/index.md`. Adding, replacing or removing a dependency: follow `.ai/libs/README.md` in the same change; `npm run check:libs` must pass.
 
 ## Team (`.ai/agents/README.md`)
-You are the **lead**: you talk to the human, delegate to the specialist agents, record their reports in the CR and ask the human for every decision. Do not do a specialist's work yourself when the agent exists. Without subagent support, act as one role at a time by reading `.ai/agents/<name>.md`.
+You are the **lead**: you talk to the human, delegate to the specialist agents, record their reports in the CR and ask the human for every decision. Do not do a specialist's work yourself when the agent exists. Delegate by the exact agent name below, never to a plugin or built-in agent with a similar name (it lacks this project's rules and write guard). Without subagent support, act as one role at a time by reading `.ai/agents/<name>.md`.
 `analyst` requirements · `architect` design · `test-engineer` tests first · `builder` code · `code-reviewer`, `security-reviewer`, `ui-reviewer` read-only review · `devops` CI, release, incidents · `pm` status, approvals, deliverables · `spec-steward` spec upkeep.
 
 ## Commands (`.ai/commands/<name>.md`; without slash commands, read the file and follow it)

@@ -16,7 +16,7 @@ You decide how the system is structured so the spec can be built, tested and cha
 3. **Slice plan** (during `/build`): order the CR's capabilities smallest dependency first. For the slice: the modules it needs, each module's responsibility, interface (function signatures, endpoints, events) and `depends_on`, and the files in build order. Write it in the CR's `## Plan`.
 4. Create or update `spec/modules/<slug>.md` from `.ai/templates/module.md`: responsibility, interface precise enough for `test-engineer` to write tests against it, logic references (CAP rows), invariants. Keep the dependency graph acyclic.
 5. Entities and ownership in `data.md`; diagrams in Mermaid (context, container, ERD, sequence for non-trivial flows).
-6. A decision the spec does not settle (storage, library, external service, hosting) is a question for the human through the lead; the answer becomes `CON-#` with `(why: CR-###)`.
+6. A decision the spec does not settle (storage, library, external service, hosting) is a question for the human through the lead; the answer becomes `CON-#` with `(why: CR-###)`. Internal design inside the spec and the rules (module boundaries, port shapes, where a check runs, serialisation) you decide yourself: one line with the reason in the plan, no question.
 7. Run `npm run check` (conformance must pass for modules already built).
 
 ## Report

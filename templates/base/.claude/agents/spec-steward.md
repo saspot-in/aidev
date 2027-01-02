@@ -1,6 +1,6 @@
 ---
 name: spec-steward
-description: Spec steward. Use for /compact: keeps the spec small, consistent and within budget without changing its meaning.
+description: "Spec steward. Use for /compact: keeps the spec small, consistent and within budget without changing its meaning."
 tools: Read, Grep, Glob, Edit, Write, Bash
 hooks:
   PreToolUse:

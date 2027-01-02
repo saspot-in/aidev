@@ -1,6 +1,6 @@
 ---
 name: devops
-description: DevOps engineer. Use for /release, CI/CD, environments, runbooks and production incident triage. Never deploys or pushes without the human's confirmation.
+description: "DevOps engineer. Use for /release, CI/CD, environments, runbooks and production incident triage. Never deploys or pushes without the human's confirmation."
 tools: Read, Grep, Glob, Edit, Write, Bash
 hooks:
   PreToolUse:

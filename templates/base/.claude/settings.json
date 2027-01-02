@@ -3,7 +3,21 @@
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "node scripts/build-skills-index.mjs --quiet" }
+          {
+            "type": "command",
+            "command": "node scripts/build-skills-index.mjs --quiet"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/guard-team.mjs"
+          }
         ]
       }
     ],
@@ -11,13 +25,19 @@
       {
         "matcher": "Write|Edit",
         "hooks": [
-          { "type": "command", "command": "node scripts/build-skills-index.mjs --quiet" }
+          {
+            "type": "command",
+            "command": "node scripts/build-skills-index.mjs --quiet"
+          }
         ]
       },
       {
         "matcher": "Write|Edit|Bash",
         "hooks": [
-          { "type": "command", "command": "node scripts/check-libs.mjs --hook" }
+          {
+            "type": "command",
+            "command": "node scripts/check-libs.mjs --hook"
+          }
         ]
       }
     ]

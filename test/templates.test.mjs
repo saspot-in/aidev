@@ -214,6 +214,22 @@ test("every writing subagent runs the scope guard on Edit and Write", () => {
   }
 });
 
+test("team guard: the lead delegates only to project agents (or read-only Explore)", () => {
+  const hooks = JSON.parse(read(join(".claude", "settings.json"))).hooks.PreToolUse ?? [];
+  assert.ok(hooks.some((h) => /Agent/.test(h.matcher) && /Task/.test(h.matcher) && h.hooks.some((x) => x.command === "node scripts/guard-team.mjs")), "settings.json lacks the guard-team hook");
+  const run = (name) => spawnSync(process.execPath, [join(BASE, "scripts", "guard-team.mjs")], {
+    input: JSON.stringify({ tool_name: "Agent", tool_input: { subagent_type: name } }),
+    encoding: "utf8",
+    env: { ...process.env, CLAUDE_PROJECT_DIR: BASE },
+  });
+  for (const name of [...agents, "Explore"]) assert.equal(run(name).status, 0, name);
+  for (const name of ["caveman:cavecrew-builder", "general-purpose"]) {
+    const r = run(name);
+    assert.equal(r.status, 2, name);
+    assert.match(r.stderr, /not a project agent/);
+  }
+});
+
 test("python stack: contract:check works without git and setup:api upgrades pip first", () => {
   const py = join(BASE, "..", "react-ts-python");
   const scripts = JSON.parse(readFileSync(join(py, "package.json"), "utf8")).scripts;
@@ -221,4 +237,19 @@ test("python stack: contract:check works without git and setup:api upgrades pip 
   assert.doesNotMatch(readFileSync(join(py, "scripts", "contract-check.mjs"), "utf8"), /git diff/);
   const setup = readFileSync(join(py, "scripts", "setup-api.mjs"), "utf8");
   assert.ok(setup.indexOf('"--upgrade", "pip"') !== -1 && setup.indexOf('"--upgrade", "pip"') < setup.indexOf("requirements-dev.txt"));
+});
+
+test("Claude Code frontmatter is valid YAML: plain values carry no ': ', ' #' or leading indicator", () => {
+  // An invalid frontmatter makes Claude Code skip the agent or command silently (found in live run 3:
+  // 6 of the 10 subagents were missing because their description contained "x: y").
+  for (const dir of [".claude/agents", ".claude/commands"]) {
+    for (const f of readdirSync(join(BASE, dir)).filter((n) => n.endsWith(".md"))) {
+      const fm = read(`${dir}/${f}`).match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+      for (const line of fm.split("\n")) {
+        const m = line.match(/^\s*(?:- )?([A-Za-z_-]+):\s+(.+)$/);
+        if (!m || /^["'|>[{]/.test(m[2])) continue;
+        assert.doesNotMatch(m[2], /: |\s#|^[@`*&!%?,\]}]/, `${dir}/${f} ${m[1]} needs quotes`);
+      }
+    }
+  }
 });

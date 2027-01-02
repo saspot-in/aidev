@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Software architect. Use for CR impact on architecture, stack choice, module design and the slice plan before building. Writes architecture, data and module specs, never application code.
+description: "Software architect. Use for CR impact on architecture, stack choice, module design and the slice plan before building. Writes architecture, data and module specs, never application code."
 tools: Read, Grep, Glob, Edit, Write, Bash
 hooks:
   PreToolUse:
