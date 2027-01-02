@@ -18,7 +18,7 @@ The spec is the product. People read it instead of code, and code is built and t
 ## File kinds (frontmatter `kind`, `status: draft|approved`)
 | File | Kind | Holds |
 |---|---|---|
-| `spec/index.md` | index | one line per file and per capability/module; always loaded, keep short |
+| `spec/index.md` | index | one line per file and per capability/module saying what it holds (≤ 140 chars, no item IDs or change history); always loaded, keep short |
 | `spec/product.md` | product | Purpose, Users, Scope (one line per CAP), Non-goals, Glossary, Constraints, Assumptions |
 | `spec/capabilities/<slug>.md` | capability | `id: CAP-<slug>`, `implemented`, `estimate_days`; summary, acceptance criteria, rules, flow |
 | `spec/modules/<slug>.md` | module | `id: MOD-<slug>`, `depends_on: [MOD-…]`, `implemented`; responsibility, interface, logic, invariants |

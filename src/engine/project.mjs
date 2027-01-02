@@ -9,6 +9,7 @@ export const STATUSES = ["draft", "approved"];
 const DEFAULT_CONFIG = {
   moduleRoots: ["src/features"],
   specLineBudget: 400,
+  indexLineBudget: 140,
   ignore: ["node_modules", ".git", ".next", "dist", "build", "coverage", ".venv", "venv", "__pycache__", "archive", "views", ".adekit", ".ai"],
 };
 
