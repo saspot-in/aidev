@@ -214,6 +214,22 @@ test("every writing subagent runs the scope guard on Edit and Write", () => {
   }
 });
 
+test("team guard: the lead delegates only to project agents (or read-only Explore)", () => {
+  const hooks = JSON.parse(read(join(".claude", "settings.json"))).hooks.PreToolUse ?? [];
+  assert.ok(hooks.some((h) => /Agent/.test(h.matcher) && /Task/.test(h.matcher) && h.hooks.some((x) => x.command === "node scripts/guard-team.mjs")), "settings.json lacks the guard-team hook");
+  const run = (name) => spawnSync(process.execPath, [join(BASE, "scripts", "guard-team.mjs")], {
+    input: JSON.stringify({ tool_name: "Agent", tool_input: { subagent_type: name } }),
+    encoding: "utf8",
+    env: { ...process.env, CLAUDE_PROJECT_DIR: BASE },
+  });
+  for (const name of [...agents, "Explore"]) assert.equal(run(name).status, 0, name);
+  for (const name of ["caveman:cavecrew-builder", "general-purpose"]) {
+    const r = run(name);
+    assert.equal(r.status, 2, name);
+    assert.match(r.stderr, /not a project agent/);
+  }
+});
+
 test("python stack: contract:check works without git and setup:api upgrades pip first", () => {
   const py = join(BASE, "..", "react-ts-python");
   const scripts = JSON.parse(readFileSync(join(py, "package.json"), "utf8")).scripts;
