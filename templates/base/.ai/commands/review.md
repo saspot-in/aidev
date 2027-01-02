@@ -2,7 +2,7 @@
 
 Goal: independent review of a change before it is verified. Range default: `<main branch>...HEAD`.
 
-1. Pick reviewers from what the range touches (`git diff --stat <range>`), then delegate in parallel, each with the range, the CR and the slice:
+1. Run `node scripts/review-plan.mjs <range>`: it lists the reviewers round 1 requires, from the changed paths. Delegate every listed reviewer in parallel, each with the range, the CR and the slice's brief. Never skip a listed reviewer to save cost. The rules it applies:
    - `code-reviewer` always.
    - `security-reviewer` when the range touches anything an attacker can reach or that holds data: server actions, route handlers, API code, auth or sessions, input parsing, settings or env, storage or files, external calls, dependency manifests, CI or deploy config. A range that only changes UI text, styles, docs or tests skips it; the code-reviewer then also checks `security.md` and says so.
    - `ui-reviewer` when the range changes pages, components, styles or `theme.css`.

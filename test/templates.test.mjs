@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const BASE = join(dirname(fileURLToPath(import.meta.url)), "..", "templates", "base");
 const read = (rel) => readFileSync(join(BASE, rel), "utf8").replace(/\r\n/g, "\n");
@@ -224,6 +224,18 @@ test("scope guard --lead: the lead writes only CR records; subagent calls keep t
   assert.equal(lead({ file_path: at("spec/product.md") }, {}, { ADEKIT_LEAD_GUARD: "off" }).code, 0);
   const hooks = JSON.parse(read(join(".claude", "settings.json"))).hooks.PreToolUse;
   assert.ok(hooks.some((h) => /Edit/.test(h.matcher) && h.hooks.some((x) => x.command === "node scripts/guard-scope.mjs --lead")));
+});
+
+test("review plan: reviewers are chosen from the changed paths", async () => {
+  const { plan } = await import(pathToFileURL(join(BASE, "scripts", "review-plan.mjs")).href);
+  const names = (files) => plan(files).map((p) => p.reviewer).join(",");
+  assert.equal(names(["src/features/a/model/rules.ts"]), "code-reviewer");
+  assert.equal(names(["src/features/a/ui/form.tsx"]), "code-reviewer,ui-reviewer");
+  assert.equal(names(["src/app/orders/actions.ts", "theme.css"]), "code-reviewer,security-reviewer,ui-reviewer");
+  assert.equal(names(["apps/api/app/features/orders/router.py"]), "code-reviewer,security-reviewer");
+  assert.equal(names(["src/features/a/tests/form.test.tsx", "spec/product.md"]), "code-reviewer", "tests and docs alone need neither");
+  assert.match(read(join(".ai", "commands", "review.md")), /review-plan\.mjs/);
+  assert.match(read(join(".ai", "commands", "verify.md")), /review-plan\.mjs/);
 });
 
 test("every writing subagent runs the scope guard on Edit and Write", () => {

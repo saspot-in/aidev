@@ -58,7 +58,7 @@ Headless Claude Code (`claude -p --resume`, acceptEdits, git/npm allowlist) on t
 - **Flow**: `/ingest` → 17 questions (2 duplicates) → answers → CR-002 with R8 split, AC11–AC15, `cancelledAt`, bake-list filter; reminder email became a non-goal. `/build` cut 6 slices (S1 cutoff, S2 cancelledAt and store port, S3 cancel service and rate limit, S4 /cancel page, S5 .ics, S6 bake-list filter), each tests → code → review; S3 and S4 took 3 rounds, S5 2. Then `/verify` (all gates PASS), close, merge to local main, `/release` with devops: CHANGELOG.md and a local tag v0.1.0, no push.
 - **Reviews found real bugs**: CRLF injection in the .ics output (security), missing security headers and `X-Content-Type-Options`, pending-button and theme-token a11y (UI). `/cancel` was added to the axe page list by the test-engineer.
 - **Guards in a real session**: in headless Claude Code, guard-scope blocked out-of-scope edits (test-engineer on source, builder on spec text) and allowed the builder's `implemented:` flag. The lead still delegated 4 small fixes to the plugin agent `caveman:cavecrew-builder` (no project rules, no guard) despite the exact-name rule; guard-team now blocks that, and the release session used only project agents.
-- **Cost and time**: $39.3 and about 3 h of agent time (ingest $1.3, build $34.5 over 168 min, verify and release $4.5 over 9 min). Drivers: every subagent starts cold and rereads rules and spec; all reviewers in round 1 of every slice; full gates after every step; 6 thin slices for a small CR. One call hit the 5-hour usage limit mid-review; `--resume` continued it.
+- **Cost and time**: $40.3 and about 3 h of agent time (ingest $1.3, build $34.5 over 168 min, verify and release $4.5 over 9 min). Drivers: every subagent starts cold and rereads rules and spec; all reviewers in round 1 of every slice; full gates after every step; 6 thin slices for a small CR. One call hit the 5-hour usage limit mid-review; `--resume` continued it.
 - **Defects found** (fixed on `live-run-3-fixes`):
   - 6 of 10 subagents never loaded: unquoted YAML descriptions containing `: `; Claude Code skipped them silently and the lead fell back to a plugin agent. Descriptions quoted, frontmatter test added, exact-name rule in AGENTS.md.
   - The lead asked the owner a design question (where the deadline check lives). The architect now decides internal design with a one-line reason.
@@ -73,9 +73,25 @@ Headless Claude Code (`claude -p --resume`, acceptEdits, git/npm allowlist) on t
 - **Router budget**: `adekit check` warns on index lines over 140 chars; AGENTS.md 1407 → 1311 adjusted tokens. Bakery 1936 → 1774.
 - **Harness note**: a `claude -p` started from inside another Claude Code session inherits its `CLAUDE_CODE_*` variables; one subagent wrote into the parent's workspace. Strip them (`env -u`) for headless runs.
 
+## 2f. Live run 4 (bakery, CR-003 order note + pickup list), 2027-01-02
+Measures the cost levers of §2e. Fresh lead session (run 3 resumed one long session), headless Claude Code, Sonnet 4.6 as session model, project upgraded with `adekit upgrade`. Maria asks for an order note (allergies) and a staff pickup list with a collected tick. CR-003: CAP-preorders.AC16–AC17 and R18, new CAP-pickup-list (AC1–AC7, R1–R2), `note` and `collectedAt` on ENT-Order: 12 verifiable items (CR-002: about 8).
+
+| Phase | Run 3 (CR-002) | Run 4 (CR-003) |
+|---|---|---|
+| ingest + answers | $1.29 | $2.09 (architect impact now at ingest) |
+| build + review + verify | $34.50, 6 slices, 168 min | $15.88, 2 slices, 66 min |
+| release | $4.49 (three rounds of fixes) | $2.06 |
+| total | $40.28 | $20.03 |
+
+- **Levers worked**: 2 slices instead of 6 for a larger CR; build 54% cheaper, total 50%, time 61% shorter. `pm` ran on haiku (\$0.09). Review rounds: slice 1 two, slice 2 two, UI two.
+- **Guards held in a live session**: guard-scope stopped the builder writing test files twice; guard-team blocked `caveman:cavecrew-builder`; the lead guard blocked the lead editing `order-form.tsx`. Each blocked attempt still costs a turn.
+- **Lead skipped the ui-reviewer** on a CR that added a page and a form field, although `/review` required it. Run afterwards at the owner's request ($2.38): real findings, and `/staff/pickup` joined the axe pages. Fix: `scripts/review-plan.mjs` lists required reviewers from the changed paths; `/review` runs every listed one, `/verify` checks each has a PASS.
+- **Lead asked the owner about implementation practice** (date fallback, code validation) as CON candidates. `/verify` step 4 now asks only about the human's own decisions.
+- **Tag without its changelog**: devops tagged the gated commit, then wrote CHANGELOG.md and left it uncommitted. `/release` now commits the changelog, gates that commit, tags it with a clean tree.
+- The 5-hour usage limit stopped the build once more; `--resume` continued.
+
 ## 3. Open
-- **Cost**: measure the cost levers on the next live run (run 3 build: $34.5 for 6 slices).
+- **Cost**: run 4 halved the cost ($20 per CR of 12 items). Next levers if needed: fewer lead turns per slice (the lead's context is the largest), and a blocked tool call should not be retried by the lead itself.
 - CR-001 in the bakery stays open (owner questions on CAP-closed-days, CON-4 erase job).
 - Shared UI helpers (`ignoreWhilePending`, field wrappers) are copied per feature; the next slice should promote them to `components/`.
-- Review tiers: run 3 still ran all three reviewers in round 1 of most slices; only later rounds were trimmed. Check the lead applies the round-1 tier rule.
 - Cursor runs the roles in one context (no subagents assumed); reviews should use a fresh chat. The guard hook is Claude Code only.
