@@ -197,9 +197,9 @@ function listFiles(dir, base = dir, out = []) {
 }
 
 // Records the hash of every method file as adekit wrote it, so an upgrade can tell project edits from stale copies.
-function writeManifest(target, staging, keep = {}) {
-  const files = { ...keep };
-  for (const rel of listFiles(staging).filter((r) => METHOD.test(r))) files[rel] = hash(join(staging, rel));
+function writeManifest(target, staging, projectOwned = []) {
+  const files = {};
+  for (const rel of listFiles(staging).filter((r) => METHOD.test(r))) files[rel] = projectOwned.includes(rel) ? "edited" : hash(join(staging, rel));
   const version = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
   mkdirSync(join(target, ".adekit"), { recursive: true });
   const sorted = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
@@ -329,7 +329,8 @@ async function create({ flags, pos }) {
         return true;
       },
     });
-    writeManifest(target, staging);
+    // Files the project already had are its own: mark them edited so an upgrade never overwrites them.
+    writeManifest(target, staging, skipped);
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }

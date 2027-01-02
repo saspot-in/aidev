@@ -91,3 +91,18 @@ test("upgrade without a manifest treats every differing file as edited", () => {
     rmSync(dirname(app), { recursive: true, force: true });
   }
 });
+
+test("create --existing marks files the project already had as edited, so upgrade keeps them", () => {
+  const dir = mkdtempSync(join(tmpdir(), "adekit-up-"));
+  try {
+    writeFileSync(join(dir, "AGENTS.md"), "my own router\n");
+    const r = run(dir, "create", "app", "--stack", "none", "--yes", "--skills", "none", "--dir", ".", "--existing");
+    assert.equal(r.status, 0, r.stderr);
+    const m = JSON.parse(readFileSync(join(dir, ".adekit", "manifest.json"), "utf8"));
+    assert.equal(m.files["AGENTS.md"], "edited");
+    run(dir, "upgrade");
+    assert.equal(readFileSync(join(dir, "AGENTS.md"), "utf8"), "my own router\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
