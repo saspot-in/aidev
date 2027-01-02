@@ -1,6 +1,9 @@
 // Enforces each agent's write scope (.ai/agents/<name>.md `writes:`) on Edit/Write tool calls.
 // Claude Code PreToolUse hook, declared in each subagent's frontmatter:
 //   node scripts/guard-scope.mjs <agent>        reads the tool call as JSON from stdin
+// and in .claude/settings.json for the main session (the lead):
+//   node scripts/guard-scope.mjs --lead         subagent calls carry agent_type and keep their own scope;
+//                                               calls without it are the lead's. ADEKIT_LEAD_GUARD=off disables it.
 // Exit 0 = allowed (or not a file write inside the project), exit 2 = blocked with the reason on stderr.
 // Bash can still write files: reviewers check scope too, this guard catches the common case.
 import { readFileSync } from "node:fs";
@@ -24,6 +27,7 @@ const SCOPES = {
   devops: (p) => (DEPLOY.test(p) ? null : "CI, deploy and container config, spec/operations.md, CHANGELOG.md"),
   pm: (p) => (/^(changes|archive\/deliverables)\//.test(p) ? null : "the CR's verification summary and archive/deliverables/"),
   "spec-steward": (p) => (/^(spec|archive)\//.test(p) ? null : "spec/ wording and structure, archive/"),
+  lead: (p) => (/^changes\//.test(p) ? null : "the CR records in changes/"),
 };
 
 function onlyImplementedFlag(input) {
@@ -39,7 +43,9 @@ try {
 } catch {
   process.exit(0);
 }
-const agent = process.argv[2] ?? call.agent_type;
+const arg = process.argv[2];
+const leadGuard = process.env.ADEKIT_LEAD_GUARD !== "off";
+const agent = arg === "--lead" ? (call.agent_type ?? (leadGuard ? "lead" : undefined)) : (arg ?? call.agent_type);
 const rule = SCOPES[agent];
 const input = call.tool_input ?? {};
 const file = input.file_path ?? input.notebook_path;
@@ -51,6 +57,7 @@ if (rel.startsWith("..") || isAbsolute(rel)) process.exit(0); // outside the pro
 
 const scope = rule(rel, input);
 if (scope) {
-  console.error(`guard-scope: ${agent} may not write ${rel}. Scope: ${scope}. Report the needed change to the lead instead.`);
+  const next = agent === "lead" ? "Delegate it to the agent that owns it (AGENTS.md → Team)." : "Report the needed change to the lead instead.";
+  console.error(`guard-scope: ${agent} may not write ${rel}. Scope: ${scope}. ${next}`);
   process.exit(2);
 }

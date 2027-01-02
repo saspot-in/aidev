@@ -19,6 +19,15 @@
             "command": "node scripts/guard-team.mjs"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/guard-scope.mjs --lead"
+          }
+        ]
       }
     ],
     "PostToolUse": [

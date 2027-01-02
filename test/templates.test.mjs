@@ -206,6 +206,26 @@ test("scope guard: roles keep to their folders; scratch outside the project and 
   assert.equal(guard("lead-or-unknown", { file_path: at("spec/product.md") }).code, 0);
 });
 
+test("scope guard --lead: the lead writes only CR records; subagent calls keep their own scope", () => {
+  const lead = (toolInput, extra = {}, env = {}) => {
+    const r = spawnSync(process.execPath, [join(BASE, "scripts", "guard-scope.mjs"), "--lead"], {
+      input: JSON.stringify({ tool_name: "Edit", tool_input: toolInput, ...extra }),
+      encoding: "utf8",
+      env: { ...process.env, CLAUDE_PROJECT_DIR: BASE, ...env },
+    });
+    return { code: r.status, err: r.stderr };
+  };
+  assert.equal(lead({ file_path: at("changes/CR-002-x.md") }).code, 0);
+  const blocked = lead({ file_path: at("spec/product.md") });
+  assert.equal(blocked.code, 2);
+  assert.match(blocked.err, /lead may not write spec\/product\.md.*Delegate it/);
+  assert.equal(lead({ file_path: at("src/app/page.tsx") }, { agent_type: "builder" }).code, 0, "a subagent call keeps its own scope");
+  assert.equal(lead({ file_path: at("src/app/page.tsx") }, { agent_type: "test-engineer" }).code, 2);
+  assert.equal(lead({ file_path: at("spec/product.md") }, {}, { ADEKIT_LEAD_GUARD: "off" }).code, 0);
+  const hooks = JSON.parse(read(join(".claude", "settings.json"))).hooks.PreToolUse;
+  assert.ok(hooks.some((h) => /Edit/.test(h.matcher) && h.hooks.some((x) => x.command === "node scripts/guard-scope.mjs --lead")));
+});
+
 test("every writing subagent runs the scope guard on Edit and Write", () => {
   for (const name of agents.filter((a) => !READ_ONLY.includes(a))) {
     const text = read(join(".claude", "agents", `${name}.md`));
