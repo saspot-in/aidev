@@ -87,6 +87,12 @@ for (const [name, change, expected] of cases) {
   });
 }
 
+test("warns on a long spec/index.md line", (t) => {
+  const root = project({ "spec/index.md": FIXTURE["spec/index.md"] + "- capabilities/preorders.md: CAP-preorders: " + "ordering detail ".repeat(12) + "\n" });
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  assert.ok(all(root).some((f) => f.level === "warn" && /index line is \d+ chars > 140/.test(f.msg)));
+});
+
 test("IDs inside HTML comments are neither definitions nor references", (t) => {
   const root = project({ "spec/quality.md": "---\nkind: quality\nstatus: approved\n---\n# Q\n<!-- - **NFR-7** example\n  CON-9 -->\n- **NFR-1** a <!-- NFR-8 -->\n" });
   t.after(() => rmSync(root, { recursive: true, force: true }));

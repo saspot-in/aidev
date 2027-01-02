@@ -33,6 +33,11 @@ export function checkSpec(root, spec = readSpec(root), config = loadConfig(root)
     if (index && f !== index && !index.text.includes(f.specRel)) out.push(err(f.rel, 1, `not listed in spec/index.md (add "${f.specRel}")`));
   }
 
+  // The index is always loaded: one short line per file. Item lists and change history belong in the file itself.
+  if (index) index.lines.forEach((l, i) => {
+    if (/^\s*[-*] /.test(l) && l.length > config.indexLineBudget) out.push(warn(index.rel, i + 1, `index line is ${l.length} chars > ${config.indexLineBudget}: say what the file holds, not its items or history`));
+  });
+
   for (const [id, places] of spec.defs) {
     if (places.length > 1) for (const p of places.slice(1)) out.push(err(p.file, p.line, `${id} is defined more than once (first at ${places[0].file}:${places[0].line})`));
     if (isVerifiable(id)) {
